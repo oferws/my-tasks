@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>משימות, רעיונות ותזכורות</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      --star: #f59e0b;
+      --urgent: #ef4444;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 20px 35px -5px rgba(15, 23, 42, 0.22);
+      --grid-cols: 4;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+    }
+
+    button {
+      cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 6px 12px; border-radius: 8px; font-size: 0.88rem; font-weight: 500; transition: 0.15s;
+    }
+    button:hover { background: var(--surface-alt); }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+    button.primary:hover { filter: brightness(0.93); }
+    button.icon-only {
+      width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 1.15rem; border-radius: 9px;
+    }
+
+    /* ==================== Top Bar ==================== */
+    header {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 10px 16px; display: flex; align-items: center; gap: 10px; z-index: 20; flex-shrink: 0;
+    }
+    .mobile-menu-btn { display: none; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; }
+    .filter-bar { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .filter-bar::-webkit-scrollbar { display: none; }
+    .filter-btn {
+      white-space: nowrap; padding: 6px 13px; border-radius: 999px; font-size: 0.85rem;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); font-weight: 500;
+    }
+    .filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+
+    .search-wrap { flex: 1; max-width: 280px; margin-right: auto; position: relative; }
+    .search-wrap input {
+      width: 100%; padding: 7px 12px 7px 30px; border: 1px solid var(--border); border-radius: 999px;
+      font-size: 0.86rem; background: var(--surface-alt); color: var(--text); outline: none;
+    }
+    .search-wrap input:focus { border-color: var(--accent); background: var(--surface); }
+
+    .header-left { display: flex; align-items: center; gap: 8px; }
+    .sync-dot {
+      width: 9px; height: 9px; border-radius: 50%; background: #94a3b8; display: inline-block;
+      title: 'מצב סנכרון';
+    }
+    .sync-dot.ok { background: #16a34a; }
+    .sync-dot.syncing { background: #eab308; animation: pulse 1s infinite; }
+    .sync-dot.err { background: #ef4444; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    /* Mobile Tabs */
+    .mobile-tabs { display: none; background: var(--surface); border-bottom: 1px solid var(--border); padding: 6px 12px; gap: 8px; }
+    .mobile-tab {
+      flex: 1; text-align: center; padding: 8px; border-radius: 8px; font-weight: 600; font-size: 0.9rem;
+      border: 1px solid transparent; background: var(--surface-alt); color: var(--text-muted);
+    }
+    .mobile-tab.active { background: var(--accent); color: #fff; }
+
+    /* ==================== 3-Column Desktop Layout (20% | 20% | 60%) ==================== */
+    main {
+      flex: 1; display: grid; grid-template-columns: 20% 20% 60%; overflow: hidden; position: relative;
+    }
+
+    /* Column 1: Tags Sidebar */
+    .col-tags {
+      background: var(--surface); border-left: 1px solid var(--border);
+      display: flex; flex-direction: column; height: 100%; overflow: hidden;
+    }
+    .col-header {
+      padding: 12px 14px; font-weight: 700; font-size: 0.98rem; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+    }
+    .tags-scroll { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 4px; }
+    .tag-nav-btn {
+      width: 100%; text-align: right; padding: 8px 10px; border-radius: 8px; border: 1px solid transparent;
+      background: transparent; display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.9rem; color: var(--text); font-weight: 500;
+    }
+    .tag-nav-btn:hover { background: var(--surface-alt); }
+    .tag-nav-btn.active { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); font-weight: 700; border-color: color-mix(in srgb, var(--accent) 28%, transparent); }
+    .tag-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
+    .group-row { display: flex; align-items: center; gap: 8px; }
+    .subtags-wrap { padding-right: 18px; display: flex; flex-direction: column; gap: 2px; margin-top: 2px; margin-bottom: 4px; }
+    .subtag-btn { padding: 6px 10px; font-size: 0.85rem; }
+    .sidebar-divider { height: 1px; background: var(--border); margin: 8px 0; }
+    .tags-footer { padding: 10px; border-top: 1px solid var(--border); flex-shrink: 0; }
+    .tags-footer button { width: 100%; }
+
+    /* Column 2: Tasks */
+    .col-tasks {
+      background: color-mix(in srgb, var(--bg) 60%, var(--surface));
+      border-left: 1px solid var(--border);
+      display: flex; flex-direction: column; height: 100%; overflow: hidden;
+    }
+    .tasks-scroll { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+
+    /* Column 3: Ideas & Reminders Grid */
+    .col-ideas {
+      display: flex; flex-direction: column; height: 100%; overflow: hidden;
+    }
+    .ideas-grid-wrap { flex: 1; overflow-y: auto; padding: 14px; }
+    .ideas-grid {
+      display: grid; grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
+      gap: 12px; align-items: start; min-height: 100%;
+    }
+    .idea-col {
+      display: flex; flex-direction: column; gap: 10px; min-height: 220px;
+      padding: 6px; border-radius: 10px; transition: background 0.15s;
+    }
+    .idea-col.drag-over { background: color-mix(in srgb, var(--accent) 10%, transparent); outline: 2px dashed var(--accent); }
+
+    /* ==================== Minimal Note Card ==================== */
+    .note-card {
+      background: var(--surface); border-radius: var(--radius); padding: 12px 13px;
+      box-shadow: var(--shadow); cursor: pointer; transition: transform 0.12s, box-shadow 0.12s;
+      border: 1px solid var(--border); display: flex; flex-direction: column; gap: 5px;
+      user-select: none;
+    }
+    .note-card:hover { box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1); transform: translateY(-1px); }
+    .note-card.dragging { opacity: 0.45; }
+    .note-card.drop-target { border-top: 3px solid var(--accent); }
+
+    .note-title {
+      font-size: 0.98rem; font-weight: 700; line-height: 1.35; color: var(--text);
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      word-break: break-word;
+    }
+    .note-details {
+      font-size: 0.78rem; line-height: 1.4; color: var(--text-muted);
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      word-break: break-word;
+    }
+    .note-footer {
+      display: flex; align-items: center; justify-content: space-between; margin-top: 4px;
+      font-size: 0.75rem; min-height: 18px;
+    }
+    .note-datetime { color: var(--text-muted); font-weight: 500; direction: ltr; unicode-bidi: embed; }
+    .note-indicators { display: inline-flex; align-items: center; gap: 5px; margin-right: auto; }
+    .ind-urgent { color: var(--urgent); font-weight: 900; font-size: 0.92rem; letter-spacing: 1px; }
+    .ind-star { color: var(--star); font-weight: 900; font-size: 0.92rem; letter-spacing: 1px; }
+
+    /* Manual Cluster Divider */
+    .cluster-divider {
+      height: 0; border: none; border-top: 2px dashed #cbd5e1; margin: 4px 6px;
+    }
+    .mobile-col-sep {
+      display: none; align-items: center; gap: 10px; margin: 14px 0 8px;
+      color: var(--text-muted); font-size: 0.78rem; font-weight: 700;
+    }
+    .mobile-col-sep::before, .mobile-col-sep::after { content: ''; flex: 1; height: 2px; background: #cbd5e1; }
+
+    /* ==================== Floating Note Modal ==================== */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+      display: none; align-items: center; justify-content: center; z-index: 100; padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .note-modal {
+      background: var(--surface); border-radius: 16px; border: none; box-shadow: var(--shadow-lg);
+      width: 100%; max-width: 780px; height: 560px; max-height: 90vh;
+      display: grid; grid-template-columns: 1fr 220px; overflow: hidden;
+    }
+    .note-modal-main {
+      display: flex; flex-direction: column; padding: 18px 22px; overflow: hidden; height: 100%;
+    }
+    .note-modal-scroll { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-left: 4px; }
+
+    .chips-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 24px; }
+    .chip-tag {
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 600;
+    }
+    .chip-tag button {
+      border: none; background: none; padding: 0; font-size: 0.8rem; color: inherit; opacity: 0.75;
+    }
+    .chip-tag button:hover { opacity: 1; background: none; }
+    .mobile-tag-trigger { display: none; padding: 3px 10px; font-size: 0.78rem; border-radius: 999px; }
+
+    .modal-title-input {
+      width: 100%; border: none; outline: none; font-size: 1.35rem; font-weight: 700;
+      color: var(--text); background: transparent; padding: 4px 0;
+    }
+    .modal-details-input {
+      width: 100%; border: none; outline: none; font-size: 0.95rem; line-height: 1.55;
+      color: var(--text); background: transparent; resize: none; min-height: 95px;
+    }
+
+    /* Checklist inside Modal */
+    .checklist-section { border-top: 1px solid var(--border); padding-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .checklist-row { display: flex; align-items: center; gap: 8px; }
+    .checklist-row input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; }
+    .checklist-row input[type="text"] {
+      flex: 1; border: none; outline: none; background: transparent; font-size: 0.9rem; color: var(--text); padding: 3px 0;
+    }
+    .checklist-row.done input[type="text"] { text-decoration: line-through; color: var(--text-muted); }
+    .checklist-add { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+    .checklist-add input {
+      flex: 1; border: 1px dashed var(--border); border-radius: 7px; padding: 6px 10px; font-size: 0.86rem; outline: none;
+    }
+    .checklist-add input:focus { border-color: var(--accent); border-style: solid; }
+
+    /* Idea Extra Controls (Col & Divider) */
+    .idea-extra-bar {
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 8px 10px;
+      background: var(--surface-alt); border-radius: 8px; font-size: 0.83rem; color: var(--text-muted);
+    }
+    .idea-extra-bar select { padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); }
+
+    /* Schedule Popover Bar */
+    .schedule-bar {
+      display: none; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 10px;
+      background: #eff6ff; border-radius: 8px; margin-bottom: 8px; font-size: 0.84rem;
+    }
+    .schedule-bar.open { display: flex; }
+    .schedule-bar input { padding: 5px 8px; border: 1px solid #bfdbfe; border-radius: 6px; font-size: 0.85rem; }
+
+    /* Bottom Toolbar in Note Modal */
+    .modal-bottom-bar {
+      border-top: 1px solid var(--border); padding-top: 12px; margin-top: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; flex-shrink: 0;
+    }
+    .modal-bottom-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    /* Toggle Switch */
+    .switch-wrap { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font-size: 0.88rem; font-weight: 600; }
+    .switch {
+      position: relative; width: 40px; height: 22px; background: #cbd5e1; border-radius: 999px; transition: 0.2s;
+    }
+    .switch::after {
+      content: ''; position: absolute; top: 3px; right: 3px; width: 16px; height: 16px;
+      background: #fff; border-radius: 50%; transition: 0.2s;
+    }
+    .switch-wrap input { display: none; }
+    .switch-wrap input:checked + .switch { background: var(--accent); }
+    .switch-wrap input:checked + .switch::after { transform: translateX(-18px); }
+
+    .rating-group { display: inline-flex; align-items: center; gap: 2px; background: var(--surface-alt); padding: 3px 7px; border-radius: 8px; border: 1px solid var(--border); }
+    .rate-btn {
+      border: none; background: transparent; padding: 2px 4px; font-size: 1.15rem; font-weight: 900;
+      color: #cbd5e1; line-height: 1;
+    }
+    .rate-btn:hover { background: transparent; transform: scale(1.15); }
+    .rate-btn.active-urgent { color: var(--urgent); }
+    .rate-btn.active-star { color: var(--star); }
+
+    /* Left Column inside Note Modal (Tag Selector) */
+    .note-modal-tags {
+      background: var(--surface-alt); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; height: 100%; overflow: hidden; padding: 12px;
+    }
+    .note-modal-tags h4 { margin: 0 0 8px; font-size: 0.92rem; display: flex; justify-content: space-between; align-items: center; }
+    .tag-search-input {
+      width: 100%; padding: 6px 9px; border: 1px solid var(--border); border-radius: 7px;
+      font-size: 0.82rem; margin-bottom: 8px; outline: none;
+    }
+    .modal-tags-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+    .m-group-header {
+      font-size: 0.8rem; font-weight: 700; color: var(--text-muted); padding: 5px 6px;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between; border-radius: 6px;
+    }
+    .m-group-header:hover { background: #e2e8f066; }
+    .m-tag-item {
+      display: flex; align-items: center; justify-content: space-between; padding: 5px 8px;
+      border-radius: 6px; font-size: 0.84rem; cursor: pointer; margin-right: 8px;
+    }
+    .m-tag-item:hover { background: #e2e8f066; }
+    .m-tag-item.selected { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); font-weight: 600; }
+
+    /* ==================== Standard Modals (Settings, Tag Mgmt, Archive) ==================== */
+    .std-modal {
+      background: var(--surface); border-radius: 14px; width: 100%; max-width: 520px;
+      max-height: 88vh; overflow-y: auto; padding: 20px; box-shadow: var(--shadow-lg);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .std-modal h3 { margin: 0; font-size: 1.1rem; display: flex; justify-content: space-between; align-items: center; }
+    .field { display: flex; flex-direction: column; gap: 5px; font-size: 0.86rem; }
+    .field input, .field select { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; }
+    .mgmt-group-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: var(--surface-alt); display: flex; flex-direction: column; gap: 8px; }
+
+    /* ==================== Undo Toast & Mobile FAB ==================== */
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #1e293b; color: #fff;
+      padding: 11px 16px; border-radius: 10px; display: none; align-items: center; gap: 14px;
+      box-shadow: var(--shadow-lg); z-index: 200; font-size: 0.9rem;
+    }
+    .toast.show { display: flex; }
+    .toast button { background: var(--accent); color: #fff; border: none; padding: 5px 12px; font-weight: 600; }
+
+    .mobile-fab {
+      display: none; position: fixed; bottom: 20px; left: 20px; width: 56px; height: 56px;
+      border-radius: 50%; background: var(--accent); color: #fff; border: none; font-size: 1.7rem;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35); z-index: 40; align-items: center; justify-content: center;
+    }
+    .drawer-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.4); z-index: 45;
+    }
+    .drawer-overlay.open { display: block; }
+
+    /* ==================== Mobile Responsive (< 768px) ==================== */
+    @media (max-width: 768px) {
+      header { flex-wrap: wrap; padding: 8px 12px; gap: 8px; }
+      #btnMainPlus { display: none; }
+      .mobile-menu-btn { display: inline-flex; order: 1; }
+      .search-wrap { order: 2; max-width: none; margin-right: 0; }
+      .header-left { order: 3; }
+      .filter-bar { order: 4; width: 100%; padding-bottom: 2px; }
+
+      .mobile-tabs { display: flex; }
+      .mobile-fab { display: flex; }
+
+      main { display: block; overflow: hidden; }
+      .col-tags {
+        position: fixed; top: 0; right: -85%; bottom: 0; width: 80%; max-width: 300px;
+        z-index: 50; transition: right 0.25s ease; box-shadow: var(--shadow-lg);
+      }
+      .col-tags.mobile-open { right: 0; }
+
+      .col-tasks, .col-ideas { display: none; height: 100%; border-left: none; }
+      .col-tasks.mobile-active, .col-ideas.mobile-active { display: flex; }
+      .col-tasks .col-header, .col-ideas .col-header { display: none; }
+
+      /* Stacked Ideas Grid on Mobile */
+      .ideas-grid { display: flex; flex-direction: column; gap: 0; }
+      .idea-col { min-height: auto; padding: 0; }
+      .mobile-col-sep { display: flex; }
+
+      /* Fullscreen Note Modal on Mobile */
+      .modal-backdrop { padding: 0; }
+      .note-modal {
+        max-width: none; height: 100vh; max-height: 100vh; border-radius: 0;
+        grid-template-columns: 1fr; position: relative;
+      }
+      .mobile-tag-trigger { display: inline-flex; }
+      .note-modal-tags {
+        position: absolute; inset: 0; z-index: 10; border-right: none; display: none;
+      }
+      .note-modal-tags.mobile-tags-open { display: flex; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Top Bar -->
+<header>
+  <button id="btnMainPlus" class="primary icon-only" onclick="openNewNote('main')" title="פתק חדש (ללא תגית, משימה)">+</button>
+  <button class="mobile-menu-btn" onclick="toggleMobileDrawer(true)">☰ <span id="mobileActiveLabel">הכל</span></button>
+
+  <div class="filter-bar" id="filterBar">
+    <button class="filter-btn active" data-filter="all" onclick="setTopFilter('all')">הכל</button>
+    <button class="filter-btn" data-filter="important" onclick="setTopFilter('important')">חשוב</button>
+    <button class="filter-btn" data-filter="urgent" onclick="setTopFilter('urgent')">דחוף</button>
+    <button class="filter-btn" data-filter="both" onclick="setTopFilter('both')">חשוב ודחוף</button>
+    <button class="filter-btn" data-filter="new" onclick="setTopFilter('new')">חדשים</button>
+  </div>
+
+  <div class="search-wrap">
+    <input type="text" id="searchInput" placeholder="חיפוש בפתקים..." oninput="render()" />
+  </div>
+
+  <div class="header-left">
+    <span id="syncDot" class="sync-dot" title="לא מחובר לענן"></span>
+    <button class="icon-only" onclick="openArchiveModal()" title="ארכיון משימות שהושלמו">📦</button>
+    <button class="icon-only" onclick="openSettingsModal()" title="הגדרות">⚙️</button>
+  </div>
+</header>
+
+<!-- Mobile Tabs -->
+<div class="mobile-tabs">
+  <button class="mobile-tab active" id="mTabTasks" onclick="setMobileTab('tasks')">משימות (<span id="mCountTasks">0</span>)</button>
+  <button class="mobile-tab" id="mTabIdeas" onclick="setMobileTab('ideas')">רעיונות ותזכורות (<span id="mCountIdeas">0</span>)</button>
+</div>
+
+<!-- Drawer Backdrop for Mobile -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="toggleMobileDrawer(false)"></div>
+
+<!-- Main 3-Column Workspace -->
+<main>
+  <!-- Col 1: Groups & Tags (20%) -->
+  <aside class="col-tags" id="tagsSidebar">
+    <div class="col-header">
+      <span>תגיות</span>
+    </div>
+    <div class="tags-scroll" id="tagsTree"></div>
+    <div class="tags-footer">
+      <button onclick="openTagMgmtModal()">🏷️ ניהול תגיות</button>
+    </div>
+  </aside>
+
+  <!-- Col 2: Tasks (20%) -->
+  <section class="col-tasks mobile-active" id="paneTasks">
+    <div class="col-header">
+      <span>משימות</span>
+      <button class="icon-only" onclick="openNewNote('task')" title="משימה חדשה בתגית הנוכחית">+</button>
+    </div>
+    <div class="tasks-scroll" id="tasksList"></div>
+  </section>
+
+  <!-- Col 3: Ideas & Reminders (60%) -->
+  <section class="col-ideas" id="paneIdeas">
+    <div class="col-header">
+      <span>רעיונות / תזכורות</span>
+      <button class="icon-only" onclick="openNewNote('idea')" title="רעיון/תזכורת חדשה בתגית הנוכחית">+</button>
+    </div>
+    <div class="ideas-grid-wrap">
+      <div class="ideas-grid" id="ideasGrid"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Mobile Context-Aware FAB -->
+<button class="mobile-fab" onclick="openNewNote(mobileTab === 'tasks' ? 'task' : 'idea')" title="חדש">+</button>
+
+<!-- ==================== Note Create / Edit Modal ==================== -->
+<div class="modal-backdrop" id="noteModalBackdrop" onclick="if(event.target===this) closeAndSaveNoteModal()">
+  <div class="note-modal">
+    <!-- Right Main Panel -->
+    <div class="note-modal-main">
+      <div class="note-modal-scroll">
+        <div class="chips-row" id="modalSelectedChips"></div>
+        <input type="text" id="mTitle" class="modal-title-input" placeholder="כותרת הפתק..." />
+        <textarea id="mDetails" class="modal-details-input" placeholder="פירוט הפתק..."></textarea>
+
+        <!-- Checklist -->
+        <div class="checklist-section">
+          <div id="mChecklistItems"></div>
+          <div class="checklist-add">
+            <input type="text" id="mNewCheckItem" placeholder="+ הוסף פריט לצ'ק ליסט (Enter)" onkeydown="if(event.key==='Enter'){event.preventDefault();addChecklistItem();}" />
+            <button onclick="addChecklistItem()">הוסף</button>
+          </div>
+        </div>
+
+        <!-- Idea-only Grid Controls -->
+        <div class="idea-extra-bar" id="mIdeaExtras" style="display:none;">
+          <label>מיקום בגריד: טור
+            <select id="mColSelect" onchange="editingNote.col = Number(this.value)"></select>
+          </label>
+          <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+            <input type="checkbox" id="mDividerAfter" onchange="editingNote.dividerAfter = this.checked" />
+            הוסף קו מפריד מתחת לפתק
+          </label>
+        </div>
+      </div>
+
+      <!-- Schedule Bar (toggled by תזמון) -->
+      <div class="schedule-bar" id="mScheduleBar">
+        <span>📅 תאריך:</span>
+        <input type="date" id="mDueDate" onchange="onScheduleChange()" />
+        <span>⏰ שעה:</span>
+        <input type="time" id="mDueTime" onchange="onScheduleChange()" />
+        <button style="margin-right:auto;font-size:0.78rem;" onclick="clearSchedule()">נקה תזמון</button>
+      </div>
+
+      <!-- Bottom Action Bar -->
+      <div class="modal-bottom-bar">
+        <div class="modal-bottom-group">
+          <label class="switch-wrap">
+            <input type="checkbox" id="mIsTask" onchange="onIsTaskToggle()" />
+            <span class="switch"></span>
+            <span>משימה</span>
+          </label>
+
+          <button id="mScheduleBtn" onclick="toggleScheduleBar()">📅 תזמון</button>
+
+          <div class="rating-group" title="דחיפות (לא דחוף / דחוף / דחוף מאוד)">
+            <button class="rate-btn" id="mUrg1" onclick="setRating('urgency', 1)">!</button>
+            <button class="rate-btn" id="mUrg2" onclick="setRating('urgency', 2)">!</button>
+          </div>
+
+          <div class="rating-group" title="חשיבות (לא חשוב / חשוב / חשוב מאוד)">
+            <button class="rate-btn" id="mImp1" onclick="setRating('importance', 1)">★</button>
+            <button class="rate-btn" id="mImp2" onclick="setRating('importance', 2)">★</button>
+          </div>
+        </div>
+
+        <div class="modal-bottom-group">
+          <button id="mCompleteBtn" onclick="archiveEditingNote()" title="סמן כהושלם (העבר לארכיון)" style="color:#15803d;border-color:#bbf7d0;">✓ הושלם</button>
+          <button id="mDeleteBtn" onclick="deleteEditingNote()" title="מחק פתק" style="color:#dc2626;border-color:#fecaca;">🗑️</button>
+          <button onclick="closeAndSaveNoteModal()" title="סגור ושמור (Esc)">✕</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Left Tags Panel -->
+    <div class="note-modal-tags" id="noteModalTagsPanel">
+      <h4>
+        <span>תגיות</span>
+        <button class="mobile-tag-trigger" onclick="toggleMobileModalTags(false)">סיום</button>
+      </h4>
+      <input type="text" id="mTagSearch" class="tag-search-input" placeholder="חיפוש תגית..." oninput="renderModalTagsList()" />
+      <div class="modal-tags-list" id="mTagsList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== Tag & Group Management Modal ==================== -->
+<div class="modal-backdrop" id="tagMgmtBackdrop" onclick="if(event.target===this) closeModal('tagMgmtBackdrop')">
+  <div class="std-modal">
+    <h3><span>🏷️ ניהול קבוצות ותגיות</span><button onclick="closeModal('tagMgmtBackdrop')">✕</button></h3>
+    <div style="display:flex;gap:8px;">
+      <input type="text" id="newGroupName" placeholder="שם קבוצה חדשה..." style="flex:1;padding:7px 10px;border:1px solid var(--border);border-radius:8px;" />
+      <input type="color" id="newGroupColor" value="#2563eb" style="width:42px;height:36px;border:none;background:none;cursor:pointer;" />
+      <button class="primary" onclick="createGroup()">+ הוסף קבוצה</button>
+    </div>
+    <div id="tagMgmtList" style="display:flex;flex-direction:column;gap:10px;"></div>
+  </div>
+</div>
+
+<!-- ==================== Archive Modal ==================== -->
+<div class="modal-backdrop" id="archiveBackdrop" onclick="if(event.target===this) closeModal('archiveBackdrop')">
+  <div class="std-modal">
+    <h3><span>📦 ארכיון (משימות שהושלמו)</span><button onclick="closeModal('archiveBackdrop')">✕</button></h3>
+    <div id="archiveList" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+</div>
+
+<!-- ==================== Settings Modal ==================== -->
+<div class="modal-backdrop" id="settingsBackdrop" onclick="if(event.target===this) closeModal('settingsBackdrop')">
+  <div class="std-modal">
+    <h3><span>⚙️ הגדרות מערכת וחיבור לענן</span><button onclick="closeModal('settingsBackdrop')">✕</button></h3>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="field">
+        <label>טווח שעות עבור "חדשים"</label>
+        <input type="number" id="setNewHours" min="1" max="720" />
+      </div>
+      <div class="field">
+        <label>מספר טורים בגריד רעיונות</label>
+        <input type="number" id="setGridCols" min="2" max="6" />
+      </div>
+      <div class="field">
+        <label>משך אירוע ביומן (דקות)</label>
+        <input type="number" id="setCalDur" min="5" step="5" max="240" />
+      </div>
+      <div class="field">
+        <label>צבע ראשי של הממשק</label>
+        <input type="color" id="setAccent" style="height:38px;padding:2px;" />
+      </div>
+    </div>
+
+    <hr style="border:none;border-top:1px solid var(--border);width:100%;" />
+
+    <div class="field">
+      <label>כתובת Apps Script Web App URL</label>
+      <input type="text" id="setApiUrl" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" />
+    </div>
+    <div class="field">
+      <label>מפתח סודי (Secret Token)</label>
+      <input type="password" id="setToken" dir="ltr" placeholder="המפתח שהגדרת בקוד ה-Apps Script" />
+    </div>
+
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px;">
+      <div style="display:flex;gap:6px;">
+        <button onclick="exportJsonBackup()">💾 גיבוי JSON</button>
+        <button onclick="logoutCloud()" style="color:#dc2626;border-color:#fecaca;">התנתק (נקה מכשיר)</button>
+      </div>
+      <button class="primary" onclick="saveSettingsModal()">שמור והחל</button>
+    </div>
+  </div>
+</div>
+
+<!-- Undo Toast -->
+<div class="toast" id="undoToast">
+  <span id="undoMsg">הפעולה בוצעה</span>
+  <button onclick="performUndo()">בטל</button>
+</div>
+
+<script>
+  const LS_STATE = 'custom_notes_state_v2';
+  const LS_CREDS = 'custom_notes_creds_v2';
+
+  let state = {
+    notes: [],
+    groups: [
+      { id: 'g_1', name: 'מכ"א', color: '#eab308', order: 1 },
+      { id: 'g_2', name: 'אפרסק', color: '#f97316', order: 2 },
+      { id: 'g_3', name: 'אישי', color: '#3b82f6', order: 3 },
+      { id: 'g_4', name: 'משק בית', color: '#10b981', order: 4 },
+      { id: 'g_5', name: 'בית הכנסת', color: '#8b5cf6', order: 5 }
+    ],
+    tags: [
+      { id: 't_1', groupId: 'g_1', name: 'תשלומים', color: '#eab308' },
+      { id: 't_2', groupId: 'g_1', name: 'שיווק', color: '#eab308' },
+      { id: 't_3', groupId: 'g_1', name: 'הרשמה', color: '#eab308' },
+      { id: 't_4', groupId: 'g_2', name: 'אפרסק', color: '#f97316' },
+      { id: 't_5', groupId: 'g_3', name: 'אישי', color: '#3b82f6' },
+      { id: 't_6', groupId: 'g_4', name: 'משק בית', color: '#10b981' },
+      { id: 't_7', groupId: 'g_5', name: 'בית הכנסת', color: '#8b5cf6' }
+    ],
+    settings: {
+      newHours: 24,
+      gridColumns: 4,
+      defaultCalDuration: 30,
+      accentColor: '#2563eb',
+      bgColor: '#f1f5f9'
+    }
+  };
+
+  // UI Navigation State
+  let activeNav = { type: 'all', id: null }; // type: 'all' | 'untagged' | 'group' | 'tag'
+  let expandedGroups = new Set();
+  let topFilter = 'all'; // 'all' | 'important' | 'urgent' | 'both' | 'new'
+  let mobileTab = 'tasks';
+
+  // Editing Modal State
+  let editingNote = null;
+  let isNewNote = false;
+  let modalExpandedGroups = new Set();
+
+  // Undo & Sync
+  let undoSnapshot = null;
+  let undoTimer = null;
+  let syncTimer = null;
+  let dragNoteId = null;
+
+  /* ==================== Init & Cloud Sync ==================== */
+  (function init() {
+    const saved = localStorage.getItem(LS_STATE);
+    if (saved) {
+      try { state = { ...state, ...JSON.parse(saved) }; } catch (e) {}
+    }
+    applyThemeSettings();
+    render();
+
+    const creds = getCreds();
+    if (creds.url && creds.token) {
+      loadFromCloud();
+    } else {
+      setSyncDot('', 'עובד מקומית (הגדר חיבור ענן בהגדרות)');
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        if (document.getElementById('noteModalBackdrop').classList.contains('open')) {
+          closeAndSaveNoteModal();
+        } else {
+          ['tagMgmtBackdrop', 'archiveBackdrop', 'settingsBackdrop'].forEach(closeModal);
+        }
+      }
+    });
+  })();
+
+  function getCreds() {
+    try { return JSON.parse(localStorage.getItem(LS_CREDS) || '{}'); } catch (e) { return {}; }
+  }
+
+  function setSyncDot(cls, title) {
+    const d = document.getElementById('syncDot');
+    d.className = 'sync-dot ' + cls;
+    d.title = title;
+  }
+
+  function applyThemeSettings() {
+    const s = state.settings;
+    document.documentElement.style.setProperty('--accent', s.accentColor || '#2563eb');
+    document.documentElement.style.setProperty('--grid-cols', Number(s.gridColumns) || 4);
+  }
+
+  function persistAndSync() {
+    localStorage.setItem(LS_STATE, JSON.stringify(state));
+    applyThemeSettings();
+    render();
+
+    const creds = getCreds();
+    if (!creds.url || !creds.token) return;
+
+    setSyncDot('syncing', 'מסנכרן לענן...');
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(pushToCloud, 800);
+  }
+
+  async function loadFromCloud() {
+    const creds = getCreds();
+    if (!creds.url || !creds.token) return;
+    setSyncDot('syncing', 'טוען נתונים מהענן...');
+    try {
+      const res = await fetch(creds.url, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'loadAll', token: creds.token })
+      });
+      const json = await res.json();
+      if (json.ok && json.data) {
+        state.notes = json.data.notes || [];
+        if (json.data.groups && json.data.groups.length) state.groups = json.data.groups;
+        if (json.data.tags && json.data.tags.length) state.tags = json.data.tags;
+        if (json.data.settings) state.settings = { ...state.settings, ...json.data.settings };
+        localStorage.setItem(LS_STATE, JSON.stringify(state));
+        applyThemeSettings();
+        render();
+        setSyncDot('ok', 'מסונכרן עם Google Sheets ו-Calendar');
+      } else {
+        setSyncDot('err', 'שגיאת אימות או טעינה: ' + (json.error || ''));
+      }
+    } catch (e) {
+      setSyncDot('err', 'שגיאת תקשורת מול הענן');
+    }
+  }
+
+  async function pushToCloud() {
+    const creds = getCreds();
+    if (!creds.url || !creds.token) return;
+    try {
+      const res = await fetch(creds.url, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'syncAll',
+          token: creds.token,
+          notes: state.notes,
+          groups: state.groups,
+          tags: state.tags,
+          settings: state.settings
+        })
+      });
+      const json = await res.json();
+      if (json.ok) {
+        if (json.notes) {
+          state.notes = json.notes;
+          localStorage.setItem(LS_STATE, JSON.stringify(state));
+        }
+        setSyncDot('ok', 'נשמר וסונכרן בהצלחה (' + new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }) + ')');
+      } else {
+        setSyncDot('err', 'שגיאת שמירה: ' + (json.error || ''));
+      }
+    } catch (e) {
+      setSyncDot('err', 'שגיאת תקשורת בשמירה');
+    }
+  }
+
+  /* ==================== Navigation & Filters ==================== */
+  function selectNav(type, id = null) {
+    if (type === 'group') {
+      if (expandedGroups.has(id)) expandedGroups.delete(id);
+      else expandedGroups.add(id);
+      activeNav = { type: 'group', id };
+    } else {
+      activeNav = { type, id };
+      toggleMobileDrawer(false);
+    }
+    updateMobileLabel();
+    render();
+  }
+
+  function updateMobileLabel() {
+    let label = 'הכל';
+    if (activeNav.type === 'untagged') label = 'ללא תגית';
+    else if (activeNav.type === 'group') {
+      const g = state.groups.find(x => x.id === activeNav.id);
+      if (g) label = g.name;
+    } else if (activeNav.type === 'tag') {
+      const t = state.tags.find(x => x.id === activeNav.id);
+      if (t) label = t.name;
+    }
+    document.getElementById('mobileActiveLabel').textContent = label;
+  }
+
+  function setTopFilter(f) {
+    topFilter = f;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === f));
+    render();
+  }
+
+  function setMobileTab(tab) {
+    mobileTab = tab;
+    document.getElementById('mTabTasks').classList.toggle('active', tab === 'tasks');
+    document.getElementById('mTabIdeas').classList.toggle('active', tab === 'ideas');
+    document.getElementById('paneTasks').classList.toggle('mobile-active', tab === 'tasks');
+    document.getElementById('paneIdeas').classList.toggle('mobile-active', tab === 'ideas');
+  }
+
+  function toggleMobileDrawer(open) {
+    document.getElementById('tagsSidebar').classList.toggle('mobile-open', open);
+    document.getElementById('drawerOverlay').classList.toggle('open', open);
+  }
+
+  function matchesFilters(note) {
+    if (note.archived) return false;
+
+    // 1. Tag / Group nav filter
+    const noteTags = note.tagIds || [];
+    if (activeNav.type === 'untagged') {
+      if (noteTags.length > 0) return false;
+    } else if (activeNav.type === 'tag') {
+      if (!noteTags.includes(activeNav.id)) return false;
+    } else if (activeNav.type === 'group') {
+      const groupTagIds = state.tags.filter(t => t.groupId === activeNav.id).map(t => t.id);
+      if (!noteTags.some(tid => groupTagIds.includes(tid))) return false;
+    }
+
+    // 2. Top Filter (mutually exclusive)
+    if (topFilter === 'important' && !(note.importance >= 1)) return false;
+    if (topFilter === 'urgent' && !(note.urgency >= 1)) return false;
+    if (topFilter === 'both' && !(note.importance >= 1 && note.urgency >= 1)) return false;
+    if (topFilter === 'new') {
+      const hours = Number(state.settings.newHours) || 24;
+      const cutoff = Date.now() - hours * 3600000;
+      if (new Date(note.createdAt).getTime() < cutoff) return false;
+    }
+
+    // 3. Free text search
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    if (q) {
+      const hay = ((note.title || '') + ' ' + (note.details || '')).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+
+    return true;
+  }
+
+  /* ==================== Sorting (9-Level Urgency > Importance) ==================== */
+  function sortTasks(a, b) {
+    const scoreA = (Number(a.urgency) || 0) * 3 + (Number(a.importance) || 0);
+    const scoreB = (Number(b.urgency) || 0) * 3 + (Number(b.importance) || 0);
+    if (scoreB !== scoreA) return scoreB - scoreA;
+
+    // Tie-breaker 1: Closer due date/time first
+    const dtA = a.dueDate ? (a.dueDate + ' ' + (a.dueTime || '23:59')) : '9999-99-99 99:99';
+    const dtB = b.dueDate ? (b.dueDate + ' ' + (b.dueTime || '23:59')) : '9999-99-99 99:99';
+    if (dtA !== dtB) return dtA.localeCompare(dtB);
+
+    // Tie-breaker 2: Newer creation date first
+    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+  }
+
+  /* ==================== Rendering ==================== */
+  function render() {
+    renderTagsSidebar();
+    const visible = state.notes.filter(matchesFilters);
+    const tasks = visible.filter(n => n.isTask).sort(sortTasks);
+    const ideas = visible.filter(n => !n.isTask);
+
+    document.getElementById('mCountTasks').textContent = tasks.length;
+    document.getElementById('mCountIdeas').textContent = ideas.length;
+
+    // Render Tasks Column
+    const tasksEl = document.getElementById('tasksList');
+    tasksEl.innerHTML = tasks.length
+      ? tasks.map(n => renderCardHtml(n, false)).join('')
+      : '<div style="text-align:center;color:var(--text-muted);font-size:0.85rem;margin-top:24px;">אין משימות להצגה</div>';
+
+    // Render Ideas Grid
+    const numCols = Number(state.settings.gridColumns) || 4;
+    const gridEl = document.getElementById('ideasGrid');
+    let colsHtml = '';
+    let nonEmptyColIdx = 0;
+
+    for (let c = 1; c <= numCols; c++) {
+      const colNotes = ideas
+        .filter(n => Math.min(Math.max(Number(n.col) || 1, 1), numCols) === c)
+        .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+
+      const showMobileSep = colNotes.length > 0 && nonEmptyColIdx > 0;
+      if (colNotes.length > 0) nonEmptyColIdx++;
+
+      colsHtml += `
+        <div class="idea-col" data-col="${c}"
+             ondragover="onColDragOver(event)" ondragleave="onColDragLeave(event)" ondrop="onColDrop(event, ${c})">
+          ${showMobileSep ? `<div class="mobile-col-sep">טור ${c}</div>` : ''}
+          ${colNotes.map(n => `
+            ${renderCardHtml(n, true)}
+            ${n.dividerAfter ? '<hr class="cluster-divider" />' : ''}
+          `).join('')}
+        </div>
+      `;
+    }
+    gridEl.innerHTML = colsHtml;
+  }
+
+  function renderTagsSidebar() {
+    const el = document.getElementById('tagsTree');
+    let html = `
+      <button class="tag-nav-btn ${activeNav.type === 'all' ? 'active' : ''}" onclick="selectNav('all')"><span>הכל</span></button>
+      <button class="tag-nav-btn ${activeNav.type === 'untagged' ? 'active' : ''}" onclick="selectNav('untagged')"><span>ללא תגית</span></button>
+      <div class="sidebar-divider"></div>
+    `;
+
+    state.groups.forEach(g => {
+      const isExpanded = expandedGroups.has(g.id);
+      const isGroupActive = activeNav.type === 'group' && activeNav.id === g.id;
+      const gTags = state.tags.filter(t => t.groupId === g.id);
+
+      html += `
+        <div>
+          <button class="tag-nav-btn ${isGroupActive ? 'active' : ''}" onclick="selectNav('group', '${g.id}')">
+            <span class="group-row">
+              <span class="tag-dot" style="background:${g.color}"></span>
+              <span>${escapeHtml(g.name)}</span>
+            </span>
+            <span style="font-size:0.75rem;opacity:0.6;">${isExpanded ? '▾' : '◂'}</span>
+          </button>
+          ${isExpanded ? `
+            <div class="subtags-wrap">
+              ${gTags.map(t => `
+                <button class="tag-nav-btn subtag-btn ${activeNav.type === 'tag' && activeNav.id === t.id ? 'active' : ''}"
+                        onclick="selectNav('tag', '${t.id}')">
+                  <span class="group-row">
+                    <span class="tag-dot" style="background:${t.color || g.color};width:8px;height:8px;"></span>
+                    <span>${escapeHtml(t.name)}</span>
+                  </span>
+                </button>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    });
+
+    el.innerHTML = html;
+  }
+
+  function renderCardHtml(n, draggable) {
+    const dtStr = formatCardDateTime(n.dueDate, n.dueTime);
+    const hasUrg = n.urgency > 0;
+    const hasImp = n.importance > 0;
+    const showFooter = Boolean(dtStr || hasUrg || hasImp);
+
+    const dragAttrs = draggable
+      ? `draggable="true" ondragstart="onCardDragStart(event, '${n.id}')" ondragend="onCardDragEnd(event)" ondragover="onCardDragOver(event)" ondragleave="onCardDragLeave(event)" ondrop="onCardDrop(event, '${n.id}')"`
+      : '';
+
+    return `
+      <div class="note-card" ${dragAttrs} onclick="openEditNote('${n.id}')">
+        <div class="note-title">${escapeHtml(n.title || 'ללא כותרת')}</div>
+        ${n.details ? `<div class="note-details">${escapeHtml(n.details)}</div>` : ''}
+        ${showFooter ? `
+          <div class="note-footer">
+            <span class="note-datetime">${dtStr}</span>
+            <span class="note-indicators">
+              ${hasUrg ? `<span class="ind-urgent">${'!'.repeat(n.urgency)}</span>` : ''}
+              ${hasImp ? `<span class="ind-star">${'★'.repeat(n.importance)}</span>` : ''}
+            </span>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  function formatCardDateTime(dateStr, timeStr) {
+    if (!dateStr) return '';
+    const p = dateStr.split('-');
+    const d = p.length === 3 ? `${p[2]}/${p[1]}` : dateStr;
+    return timeStr ? `${d} ${timeStr}` : d;
+  }
+
+  /* ==================== Drag & Drop in Ideas Grid ==================== */
+  function onCardDragStart(e, id) {
+    dragNoteId = id;
+    e.dataTransfer.setData('text/plain', id);
+    e.currentTarget.classList.add('dragging');
+  }
+  function onCardDragEnd(e) {
+    e.currentTarget.classList.remove('dragging');
+    document.querySelectorAll('.drag-over, .drop-target').forEach(el => el.classList.remove('drag-over', 'drop-target'));
+  }
+  function onColDragOver(e) {
+    e.preventDefault();
+    e.currentTarget.classList.add('drag-over');
+  }
+  function onColDragLeave(e) {
+    e.currentTarget.classList.remove('drag-over');
+  }
+  function onCardDragOver(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    e.currentTarget.classList.add('drop-target');
+  }
+  function onCardDragLeave(e) {
+    e.currentTarget.classList.remove('drop-target');
+  }
+  function onColDrop(e, targetCol) {
+    e.preventDefault();
+    e.currentTarget.classList.remove('drag-over');
+    const id = dragNoteId || e.dataTransfer.getData('text/plain');
+    moveIdeaNote(id, targetCol, null);
+  }
+  function onCardDrop(e, targetNoteId) {
+    e.preventDefault();
+    e.stopPropagation();
+    e.currentTarget.classList.remove('drop-target');
+    const id = dragNoteId || e.dataTransfer.getData('text/plain');
+    if (id === targetNoteId) return;
+    const target = state.notes.find(n => n.id === targetNoteId);
+    if (target) moveIdeaNote(id, target.col, targetNoteId);
+  }
+
+  function moveIdeaNote(noteId, targetCol, beforeNoteId) {
+    const note = state.notes.find(n => n.id === noteId);
+    if (!note) return;
+    note.col = Number(targetCol) || 1;
+
+    const colNotes = state.notes
+      .filter(n => !n.isTask && !n.archived && n.col === note.col && n.id !== note.id)
+      .sort((a, b) => (a.order || 0) - (b.order || 0));
+
+    if (beforeNoteId) {
+      const idx = colNotes.findIndex(n => n.id === beforeNoteId);
+      if (idx >= 0) colNotes.splice(idx, 0, note);
+      else colNotes.push(note);
+    } else {
+      colNotes.push(note);
+    }
+
+    colNotes.forEach((n, i) => { n.order = i + 1; });
+    persistAndSync();
+  }
+
+  /* ==================== Note Modal (Create & Edit, Auto-Save) ==================== */
+  function openNewNote(source) {
+    // source: 'main' (untagged, task) | 'task' (active tag, task) | 'idea' (active tag, not task)
+    isNewNote = true;
+    const initTags = [];
+    modalExpandedGroups = new Set();
+
+    if (source !== 'main') {
+      if (activeNav.type === 'tag' && activeNav.id) {
+        initTags.push(activeNav.id);
+        const t = state.tags.find(x => x.id === activeNav.id);
+        if (t) modalExpandedGroups.add(t.groupId);
+      } else if (activeNav.type === 'group' && activeNav.id) {
+        modalExpandedGroups.add(activeNav.id);
+      }
+    }
+
+    const col1Notes = state.notes.filter(n => !n.isTask && !n.archived && n.col === 1);
+    editingNote = {
+      id: 'n_' + Date.now(),
+      title: '',
+      details: '',
+      isTask: source !== 'idea',
+      tagIds: initTags,
+      importance: 0,
+      urgency: 0,
+      dueDate: '',
+      dueTime: '',
+      checklist: [],
+      col: 1,
+      order: col1Notes.length + 1,
+      dividerAfter: false,
+      archived: false,
+      calendarEventId: '',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+
+    populateNoteModal();
+    document.getElementById('mCompleteBtn').style.display = 'none';
+    document.getElementById('mDeleteBtn').style.display = 'none';
+    document.getElementById('noteModalBackdrop').classList.add('open');
+    setTimeout(() => document.getElementById('mTitle').focus(), 40);
+  }
+
+  function openEditNote(id) {
+    const found = state.notes.find(n => n.id === id);
+    if (!found) return;
+    isNewNote = false;
+    editingNote = JSON.parse(JSON.stringify(found));
+    modalExpandedGroups = new Set();
+    (editingNote.tagIds || []).forEach(tid => {
+      const t = state.tags.find(x => x.id === tid);
+      if (t) modalExpandedGroups.add(t.groupId);
+    });
+
+    populateNoteModal();
+    document.getElementById('mCompleteBtn').style.display = '';
+    document.getElementById('mDeleteBtn').style.display = '';
+    document.getElementById('noteModalBackdrop').classList.add('open');
+  }
+
+  function populateNoteModal() {
+    document.getElementById('mTitle').value = editingNote.title || '';
+    document.getElementById('mDetails').value = editingNote.details || '';
+    document.getElementById('mIsTask').checked = Boolean(editingNote.isTask);
+    document.getElementById('mDueDate').value = editingNote.dueDate || '';
+    document.getElementById('mDueTime').value = editingNote.dueTime || '';
+    document.getElementById('mTagSearch').value = '';
+    document.getElementById('mNewCheckItem').value = '';
+    document.getElementById('mScheduleBar').classList.remove('open');
+    toggleMobileModalTags(false);
+
+    // Populate column select
+    const numCols = Number(state.settings.gridColumns) || 4;
+    const colSel = document.getElementById('mColSelect');
+    colSel.innerHTML = Array.from({ length: numCols }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('');
+    colSel.value = Math.min(Math.max(Number(editingNote.col) || 1, 1), numCols);
+    document.getElementById('mDividerAfter').checked = Boolean(editingNote.dividerAfter);
+
+    onIsTaskToggle();
+    updateScheduleBtnLabel();
+    updateRatingButtons();
+    renderModalChips();
+    renderModalChecklist();
+    renderModalTagsList();
+  }
+
+  function onIsTaskToggle() {
+    editingNote.isTask = document.getElementById('mIsTask').checked;
+    document.getElementById('mIdeaExtras').style.display = editingNote.isTask ? 'none' : 'flex';
+  }
+
+  function toggleScheduleBar() {
+    document.getElementById('mScheduleBar').classList.toggle('open');
+  }
+
+  function onScheduleChange() {
+    let d = document.getElementById('mDueDate').value;
+    const t = document.getElementById('mDueTime').value;
+    if (t && !d) {
+      d = new Date().toISOString().slice(0, 10);
+      document.getElementById('mDueDate').value = d;
+    }
+    editingNote.dueDate = d;
+    editingNote.dueTime = t;
+    updateScheduleBtnLabel();
+  }
+
+  function clearSchedule() {
+    editingNote.dueDate = '';
+    editingNote.dueTime = '';
+    document.getElementById('mDueDate').value = '';
+    document.getElementById('mDueTime').value = '';
+    updateScheduleBtnLabel();
+  }
+
+  function updateScheduleBtnLabel() {
+    const btn = document.getElementById('mScheduleBtn');
+    if (editingNote.dueDate) {
+      btn.textContent = '📅 ' + formatCardDateTime(editingNote.dueDate, editingNote.dueTime);
+      btn.style.borderColor = 'var(--accent)';
+      btn.style.color = 'var(--accent)';
+    } else {
+      btn.textContent = '📅 תזמון';
+      btn.style.borderColor = '';
+      btn.style.color = '';
+    }
+  }
+
+  function setRating(field, level) {
+    editingNote[field] = (editingNote[field] === level) ? 0 : level;
+    updateRatingButtons();
+  }
+
+  function updateRatingButtons() {
+    document.getElementById('mUrg1').classList.toggle('active-urgent', editingNote.urgency >= 1);
+    document.getElementById('mUrg2').classList.toggle('active-urgent', editingNote.urgency >= 2);
+    document.getElementById('mImp1').classList.toggle('active-star', editingNote.importance >= 1);
+    document.getElementById('mImp2').classList.toggle('active-star', editingNote.importance >= 2);
+  }
+
+  function renderModalChips() {
+    const el = document.getElementById('modalSelectedChips');
+    const chips = (editingNote.tagIds || []).map(tid => {
+      const t = state.tags.find(x => x.id === tid);
+      if (!t) return '';
+      const g = state.groups.find(x => x.id === t.groupId);
+      const color = t.color || (g ? g.color : '#64748b');
+      return `
+        <span class="chip-tag" style="background:${color}22;color:${color};border:1px solid ${color}44;">
+          ${escapeHtml(t.name)}
+          <button onclick="toggleNoteTag('${t.id}')">✕</button>
+        </span>
+      `;
+    }).join('');
+    el.innerHTML = chips + `<button class="mobile-tag-trigger" onclick="toggleMobileModalTags(true)">+ תגית</button>`;
+  }
+
+  function renderModalTagsList() {
+    const q = document.getElementById('mTagSearch').value.trim().toLowerCase();
+    const el = document.getElementById('mTagsList');
+
+    // אם נפתח מתוך קבוצה מסומנת, נציג אותה ראשונה
+    const sortedGroups = [...state.groups].sort((a, b) => {
+      if (activeNav.type === 'group' && a.id === activeNav.id) return -1;
+      if (activeNav.type === 'group' && b.id === activeNav.id) return 1;
+      return (a.order || 0) - (b.order || 0);
+    });
+
+    el.innerHTML = sortedGroups.map(g => {
+      const gTags = state.tags.filter(t => t.groupId === g.id && (!q || t.name.toLowerCase().includes(q) || g.name.toLowerCase().includes(q)));
+      if (q && !gTags.length) return '';
+      const isOpen = Boolean(q) || modalExpandedGroups.has(g.id);
+
+      return `
+        <div>
+          <div class="m-group-header" onclick="toggleModalGroup('${g.id}')">
+            <span class="group-row"><span class="tag-dot" style="background:${g.color};width:8px;height:8px;"></span>${escapeHtml(g.name)}</span>
+            <span>${isOpen ? '▾' : '◂'}</span>
+          </div>
+          ${isOpen ? gTags.map(t => {
+            const sel = (editingNote.tagIds || []).includes(t.id);
+            return `
+              <div class="m-tag-item ${sel ? 'selected' : ''}" onclick="toggleNoteTag('${t.id}')">
+                <span>${escapeHtml(t.name)}</span>
+                <span>${sel ? '✓' : ''}</span>
+              </div>
+            `;
+          }).join('') : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
+  function toggleModalGroup(gid) {
+    if (modalExpandedGroups.has(gid)) modalExpandedGroups.delete(gid);
+    else modalExpandedGroups.add(gid);
+    renderModalTagsList();
+  }
+
+  function toggleNoteTag(tid) {
+    if (!editingNote.tagIds) editingNote.tagIds = [];
+    const idx = editingNote.tagIds.indexOf(tid);
+    if (idx >= 0) editingNote.tagIds.splice(idx, 1);
+    else editingNote.tagIds.push(tid);
+    renderModalChips();
+    renderModalTagsList();
+  }
+
+  function toggleMobileModalTags(open) {
+    document.getElementById('noteModalTagsPanel').classList.toggle('mobile-tags-open', open);
+  }
+
+  function renderModalChecklist() {
+    const el = document.getElementById('mChecklistItems');
+    const items = editingNote.checklist || [];
+    el.innerHTML = items.map((item, idx) => `
+      <div class="checklist-row ${item.done ? 'done' : ''}">
+        <input type="checkbox" ${item.done ? 'checked' : ''} onchange="editingNote.checklist[${idx}].done=this.checked;renderModalChecklist()" />
+        <input type="text" value="${escapeHtml(item.text)}" oninput="editingNote.checklist[${idx}].text=this.value" />
+        <button style="border:none;background:none;color:#94a3b8;padding:2px 6px;" onclick="editingNote.checklist.splice(${idx},1);renderModalChecklist()">✕</button>
+      </div>
+    `).join('');
+  }
+
+  function addChecklistItem() {
+    const inp = document.getElementById('mNewCheckItem');
+    const txt = inp.value.trim();
+    if (!txt) return;
+    if (!editingNote.checklist) editingNote.checklist = [];
+    editingNote.checklist.push({ id: 'c_' + Date.now(), text: txt, done: false });
+    inp.value = '';
+    renderModalChecklist();
+  }
+
+  function closeAndSaveNoteModal() {
+    if (!editingNote) return;
+    editingNote.title = document.getElementById('mTitle').value.trim();
+    editingNote.details = document.getElementById('mDetails').value.trim();
+    editingNote.updatedAt = new Date().toISOString();
+
+    const isEmpty = !editingNote.title && !editingNote.details && !(editingNote.checklist && editingNote.checklist.length);
+
+    if (isNewNote) {
+      if (!isEmpty) state.notes.unshift(editingNote);
+    } else {
+      const idx = state.notes.findIndex(n => n.id === editingNote.id);
+      if (idx >= 0) state.notes[idx] = editingNote;
+    }
+
+    editingNote = null;
+    closeModal('noteModalBackdrop');
+    if (!isNewNote || !isEmpty) persistAndSync();
+  }
+
+  function archiveEditingNote() {
+    if (!editingNote) return;
+    saveUndoSnapshot('המשימה סומנה כהושלמה והועברה לארכיון');
+    const idx = state.notes.findIndex(n => n.id === editingNote.id);
+    if (idx >= 0) state.notes[idx].archived = true;
+    editingNote = null;
+    closeModal('noteModalBackdrop');
+    persistAndSync();
+  }
+
+  function deleteEditingNote() {
+    if (!editingNote) return;
+    saveUndoSnapshot('הפתק נמחק');
+    state.notes = state.notes.filter(n => n.id !== editingNote.id);
+    editingNote = null;
+    closeModal('noteModalBackdrop');
+    persistAndSync();
+  }
+
+  /* ==================== Undo System ==================== */
+  function saveUndoSnapshot(msg) {
+    undoSnapshot = JSON.stringify(state.notes);
+    document.getElementById('undoMsg').textContent = msg;
+    const toast = document.getElementById('undoToast');
+    toast.classList.add('show');
+    clearTimeout(undoTimer);
+    undoTimer = setTimeout(() => {
+      toast.classList.remove('show');
+      undoSnapshot = null;
+    }, 6500);
+  }
+
+  function performUndo() {
+    if (!undoSnapshot) return;
+    state.notes = JSON.parse(undoSnapshot);
+    undoSnapshot = null;
+    document.getElementById('undoToast').classList.remove('show');
+    persistAndSync();
+  }
+
+  /* ==================== Groups & Tags Management ==================== */
+  function openTagMgmtModal() {
+    renderTagMgmtList();
+    document.getElementById('tagMgmtBackdrop').classList.add('open');
+  }
+
+  function renderTagMgmtList() {
+    const el = document.getElementById('tagMgmtList');
+    el.innerHTML = state.groups.map(g => {
+      const gTags = state.tags.filter(t => t.groupId === g.id);
+      return `
+        <div class="mgmt-group-card">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <input type="color" value="${g.color}" onchange="updateGroupColor('${g.id}', this.value)" style="width:30px;height:28px;border:none;background:none;cursor:pointer;" />
+            <input type="text" value="${escapeHtml(g.name)}" onchange="updateGroupName('${g.id}', this.value)" style="flex:1;font-weight:700;padding:4px 8px;border:1px solid var(--border);border-radius:6px;" />
+            <button onclick="deleteGroup('${g.id}')" style="color:#dc2626;border-color:#fecaca;padding:4px 8px;">מחק קבוצה</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:5px;padding-right:16px;">
+            ${gTags.map(t => `
+              <div style="display:flex;align-items:center;gap:6px;">
+                <input type="color" value="${t.color || g.color}" onchange="updateTagColor('${t.id}', this.value)" style="width:24px;height:24px;border:none;background:none;cursor:pointer;" />
+                <input type="text" value="${escapeHtml(t.name)}" onchange="updateTagName('${t.id}', this.value)" style="flex:1;padding:3px 7px;border:1px solid var(--border);border-radius:6px;font-size:0.85rem;" />
+                <button onclick="deleteTag('${t.id}')" style="border:none;color:#94a3b8;">✕</button>
+              </div>
+            `).join('')}
+            <div style="display:flex;gap:6px;margin-top:4px;">
+              <input type="text" id="addTag_${g.id}" placeholder="+ תגית חדשה בקבוצה..." style="flex:1;padding:4px 8px;border:1px dashed var(--border);border-radius:6px;font-size:0.83rem;" onkeydown="if(event.key==='Enter') createTag('${g.id}')" />
+              <button onclick="createTag('${g.id}')" style="font-size:0.8rem;padding:4px 9px;">הוסף</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function createGroup() {
+    const nameEl = document.getElementById('newGroupName');
+    const name = nameEl.value.trim();
+    if (!name) return;
+    const color = document.getElementById('newGroupColor').value;
+    const gid = 'g_' + Date.now();
+    state.groups.push({ id: gid, name, color, order: state.groups.length + 1 });
+    // יצירה אוטומטית של תגית ברירת מחדל באותו שם וצבע
+    state.tags.push({ id: 't_' + (Date.now() + 1), groupId: gid, name, color });
+    nameEl.value = '';
+    renderTagMgmtList();
+    persistAndSync();
+  }
+
+  function updateGroupName(gid, val) {
+    const g = state.groups.find(x => x.id === gid);
+    if (g && val.trim()) { g.name = val.trim(); persistAndSync(); }
+  }
+  function updateGroupColor(gid, color) {
+    const g = state.groups.find(x => x.id === gid);
+    if (!g) return;
+    const oldColor = g.color;
+    g.color = color;
+    // מעדכן תגיות שהיו בצבע ברירת המחדל של הקבוצה
+    state.tags.filter(t => t.groupId === gid && t.color === oldColor).forEach(t => { t.color = color; });
+    renderTagMgmtList();
+    persistAndSync();
+  }
+  function deleteGroup(gid) {
+    if (!confirm('למחוק קבוצה זו ואת כל התגיות שבה? (הפתקים עצמם לא יימחקו)')) return;
+    const removedTagIds = state.tags.filter(t => t.groupId === gid).map(t => t.id);
+    state.tags = state.tags.filter(t => t.groupId !== gid);
+    state.groups = state.groups.filter(g => g.id !== gid);
+    state.notes.forEach(n => { n.tagIds = (n.tagIds || []).filter(tid => !removedTagIds.includes(tid)); });
+    if (activeNav.id === gid || removedTagIds.includes(activeNav.id)) activeNav = { type: 'all', id: null };
+    renderTagMgmtList();
+    persistAndSync();
+  }
+
+  function createTag(gid) {
+    const inp = document.getElementById('addTag_' + gid);
+    const name = inp.value.trim();
+    if (!name) return;
+    const g = state.groups.find(x => x.id === gid);
+    state.tags.push({ id: 't_' + Date.now(), groupId: gid, name, color: g ? g.color : '#64748b' });
+    inp.value = '';
+    renderTagMgmtList();
+    persistAndSync();
+  }
+  function updateTagName(tid, val) {
+    const t = state.tags.find(x => x.id === tid);
+    if (t && val.trim()) { t.name = val.trim(); persistAndSync(); }
+  }
+  function updateTagColor(tid, color) {
+    const t = state.tags.find(x => x.id === tid);
+    if (t) { t.color = color; persistAndSync(); }
+  }
+  function deleteTag(tid) {
+    state.tags = state.tags.filter(t => t.id !== tid);
+    state.notes.forEach(n => { n.tagIds = (n.tagIds || []).filter(id => id !== tid); });
+    if (activeNav.id === tid) activeNav = { type: 'all', id: null };
+    renderTagMgmtList();
+    persistAndSync();
+  }
+
+  /* ==================== Archive Modal ==================== */
+  function openArchiveModal() {
+    const archived = state.notes.filter(n => n.archived);
+    const el = document.getElementById('archiveList');
+    el.innerHTML = archived.length ? archived.map(n => `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid var(--border);border-radius:9px;">
+        <div>
+          <div style="font-weight:600;">${escapeHtml(n.title || 'ללא כותרת')}</div>
+          ${n.details ? `<div style="font-size:0.8rem;color:var(--text-muted);">${escapeHtml(n.details.slice(0, 80))}</div>` : ''}
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          <button onclick="restoreFromArchive('${n.id}')">שחזר</button>
+          <button onclick="deleteForever('${n.id}')" style="color:#dc2626;border-color:#fecaca;">מחק</button>
+        </div>
+      </div>
+    `).join('') : '<div style="text-align:center;color:var(--text-muted);padding:20px;">הארכיון ריק.</div>';
+    document.getElementById('archiveBackdrop').classList.add('open');
+  }
+
+  function restoreFromArchive(id) {
+    const n = state.notes.find(x => x.id === id);
+    if (n) { n.archived = false; persistAndSync(); openArchiveModal(); }
+  }
+  function deleteForever(id) {
+    if (!confirm('למחוק לצמיתות מהארכיון?')) return;
+    state.notes = state.notes.filter(x => x.id !== id);
+    persistAndSync();
+    openArchiveModal();
+  }
+
+  /* ==================== Settings & Backup ==================== */
+  function openSettingsModal() {
+    const s = state.settings;
+    const creds = getCreds();
+    document.getElementById('setNewHours').value = s.newHours || 24;
+    document.getElementById('setGridCols').value = s.gridColumns || 4;
+    document.getElementById('setCalDur').value = s.defaultCalDuration || 30;
+    document.getElementById('setAccent').value = s.accentColor || '#2563eb';
+    document.getElementById('setApiUrl').value = creds.url || '';
+    document.getElementById('setToken').value = creds.token || '';
+    document.getElementById('settingsBackdrop').classList.add('open');
+  }
+
+  function saveSettingsModal() {
+    state.settings.newHours = Math.max(1, Number(document.getElementById('setNewHours').value) || 24);
+    state.settings.gridColumns = Math.min(6, Math.max(2, Number(document.getElementById('setGridCols').value) || 4));
+    state.settings.defaultCalDuration = Math.max(5, Number(document.getElementById('setCalDur').value) || 30);
+    state.settings.accentColor = document.getElementById('setAccent').value;
+
+    const url = document.getElementById('setApiUrl').value.trim();
+    const token = document.getElementById('setToken').value.trim();
+    const prev = getCreds();
+    localStorage.setItem(LS_CREDS, JSON.stringify({ url, token }));
+
+    closeModal('settingsBackdrop');
+    if (url && token && (url !== prev.url || token !== prev.token)) {
+      loadFromCloud();
+    } else {
+      persistAndSync();
+    }
+  }
+
+  function logoutCloud() {
+    if (!confirm('לנתק את החיבור לענן ולנקות את המפתח ממכשיר זה?')) return;
+    localStorage.removeItem(LS_CREDS);
+    localStorage.removeItem(LS_STATE);
+    location.reload();
+  }
+
+  function exportJsonBackup() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `notes-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+  }
+
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+</script>
+</body>
+</html>
