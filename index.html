@@ -26,6 +26,8 @@
       --grid-cols: 4;
       --col-tags: 15%;
       --col-tasks: 20%;
+      --card-title-size: 15px;
+      --card-title-weight: 400;
     }
 
     * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
@@ -117,15 +119,29 @@
     }
     .col-resizer:hover, .col-resizer.active { background: var(--accent); }
 
+    /* Compact Column Headers */
+    .col-header {
+      padding: 5px 10px; font-weight: 700; font-size: 0.86rem; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; min-height: 34px;
+    }
+    .col-header .icon-only {
+      width: 26px; height: 26px; font-size: 0.9rem; border-radius: 6px;
+    }
+
     /* Column 1: Tags Sidebar */
     .col-tags {
       background: var(--surface); display: flex; flex-direction: column; height: 100%; overflow: hidden;
     }
-    .col-header {
-      padding: 9px 12px; font-weight: 700; font-size: 0.94rem; border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
-    }
     .tags-scroll { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 3px; }
+    .top-nav-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+    }
+    .top-nav-row .tag-nav-btn {
+      justify-content: center; text-align: center; padding: 6px 4px; font-size: 0.83rem; white-space: nowrap;
+    }
+    .sidebar-group-wrap { border-radius: 7px; transition: opacity 0.15s; }
+    .sidebar-group-wrap.dragging { opacity: 0.4; }
+    .sidebar-group-wrap.drop-target { border-top: 2px solid var(--accent); }
     .tag-nav-btn {
       width: 100%; text-align: right; padding: 7px 9px; border-radius: 7px; border: 1px solid transparent;
       background: transparent; display: flex; align-items: center; justify-content: space-between;
@@ -138,7 +154,9 @@
     .group-row span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .subtags-wrap { padding-right: 16px; display: flex; flex-direction: column; gap: 2px; margin-top: 2px; margin-bottom: 4px; }
     .subtag-btn { padding: 5px 8px; font-size: 0.83rem; }
-    .sidebar-divider { height: 1px; background: var(--border); margin: 6px 0; }
+    .subtag-btn.dragging { opacity: 0.4; }
+    .subtag-btn.drop-target { border-top: 2px solid var(--accent); }
+    .sidebar-divider { height: 1px; background: var(--border); margin: 5px 0; }
 
     /* Column 2: Tasks */
     .col-tasks {
@@ -158,7 +176,7 @@
       gap: 10px; align-items: start; min-height: 100%;
     }
     .idea-col {
-      display: flex; flex-direction: column; gap: 2px; min-height: 240px;
+      display: flex; flex-direction: column; gap: 0; min-height: 240px;
       padding: 4px; border-radius: 10px; transition: background 0.15s;
     }
     .idea-col.drag-over { background: color-mix(in srgb, var(--accent) 10%, transparent); outline: 2px dashed var(--accent); }
@@ -175,7 +193,7 @@
     .note-card.drop-target { border-top: 3px solid var(--accent); }
 
     .note-title {
-      font-size: 0.94rem; font-weight: 400; line-height: 1.25; color: var(--text);
+      font-size: var(--card-title-size); font-weight: var(--card-title-weight); line-height: 1.25; color: var(--text);
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
       word-break: break-word;
     }
@@ -196,7 +214,7 @@
     /* Hover Zone Below Idea Card to Insert Independent Divider */
     .idea-item-wrap { display: flex; flex-direction: column; }
     .insert-div-zone {
-      height: 10px; display: flex; align-items: center; justify-content: center;
+      height: 8px; display: flex; align-items: center; justify-content: center;
       position: relative; opacity: 0; transition: opacity 0.15s;
     }
     .idea-item-wrap:hover .insert-div-zone, .insert-div-zone:hover { opacity: 1; }
@@ -204,24 +222,30 @@
       width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--border);
       background: var(--surface); color: var(--text-muted); font-size: 0.75rem; font-weight: 700;
       padding: 0; display: inline-flex; align-items: center; justify-content: center; line-height: 1;
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow); z-index: 2;
     }
     .insert-div-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-    /* Independent Draggable Divider Object */
+    /* Independent Full-Width Draggable Divider with Symmetrical Spacing & Centered X */
     .divider-obj {
-      display: flex; align-items: center; gap: 6px; padding: 6px 4px; cursor: grab;
-      border-radius: 6px; position: relative; transition: background 0.15s;
+      position: relative; width: 100%; display: flex; align-items: center;
+      padding: 4px 0; margin-top: 0; margin-bottom: 8px; cursor: grab;
+      border-radius: 4px; transition: background 0.15s;
     }
-    .divider-obj:hover { background: #e2e8f080; }
+    .divider-obj:hover { background: #e2e8f055; }
     .divider-obj.dragging { opacity: 0.4; }
     .divider-obj.drop-target { border-top: 3px solid var(--accent); }
-    .divider-line { flex: 1; height: 0; border-top: 2px dashed #94a3b8; }
+    .divider-line { width: 100%; height: 0; border-top: 2px dashed #94a3b8; }
     .divider-del-btn {
-      opacity: 0; border: none; background: transparent; color: #dc2626; font-size: 0.8rem;
-      padding: 1px 5px; line-height: 1; transition: opacity 0.15s;
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      opacity: 0; width: 20px; height: 20px; border-radius: 50%;
+      border: 1px solid #fecaca; background: var(--surface); color: #dc2626;
+      font-size: 0.72rem; font-weight: 700; padding: 0;
+      display: inline-flex; align-items: center; justify-content: center; line-height: 1;
+      box-shadow: var(--shadow); transition: opacity 0.15s;
     }
     .divider-obj:hover .divider-del-btn { opacity: 1; }
+    .divider-del-btn:hover { background: #fee2e2; }
 
     .mobile-col-sep {
       display: none; align-items: center; gap: 10px; margin: 14px 0 8px;
@@ -327,7 +351,7 @@
     .m-tag-item:hover { background: #e2e8f066; }
     .m-tag-item.selected { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); font-weight: 600; }
 
-    /* ==================== Standard Modals ==================== */
+    /* ==================== Standard Modals & Drag Handles ==================== */
     .std-modal {
       background: var(--surface); border-radius: 14px; width: 100%; max-width: 520px;
       max-height: 88vh; overflow-y: auto; padding: 20px; box-shadow: var(--shadow-lg);
@@ -336,7 +360,23 @@
     .std-modal h3 { margin: 0; font-size: 1.1rem; display: flex; justify-content: space-between; align-items: center; }
     .field { display: flex; flex-direction: column; gap: 5px; font-size: 0.86rem; }
     .field input, .field select { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; }
-    .mgmt-group-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: var(--surface-alt); display: flex; flex-direction: column; gap: 8px; }
+
+    .mgmt-group-card {
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: var(--surface-alt);
+      display: flex; flex-direction: column; gap: 8px; transition: border-color 0.15s, opacity 0.15s;
+    }
+    .mgmt-group-card.dragging { opacity: 0.45; }
+    .mgmt-group-card.drop-target { border-top: 3px solid var(--accent); }
+    .mgmt-tag-row {
+      display: flex; align-items: center; gap: 6px; padding: 2px 4px; border-radius: 6px;
+      transition: background 0.15s, opacity 0.15s;
+    }
+    .mgmt-tag-row.dragging { opacity: 0.45; }
+    .mgmt-tag-row.drop-target { border-top: 2px solid var(--accent); }
+    .drag-handle {
+      cursor: grab; color: #94a3b8; font-size: 0.95rem; user-select: none; padding: 0 3px; line-height: 1;
+    }
+    .drag-handle:hover { color: var(--text); }
 
     /* ==================== Undo Toast & Mobile FAB ==================== */
     .toast {
@@ -558,7 +598,7 @@
 <!-- ==================== Tag & Group Management Modal ==================== -->
 <div class="modal-backdrop" id="tagMgmtBackdrop" onclick="if(event.target===this) closeModal('tagMgmtBackdrop')">
   <div class="std-modal">
-    <h3><span>🏷️ ניהול קבוצות ותגיות</span><button onclick="closeModal('tagMgmtBackdrop')">✕</button></h3>
+    <h3><span>🏷️ ניהול קבוצות ותגיות (גרור לשינוי סדר)</span><button onclick="closeModal('tagMgmtBackdrop')">✕</button></h3>
     <div style="display:flex;gap:8px;">
       <input type="text" id="newGroupName" placeholder="שם קבוצה חדשה..." style="flex:1;padding:7px 10px;border:1px solid var(--border);border-radius:8px;" />
       <input type="color" id="newGroupColor" value="#2563eb" style="width:42px;height:36px;border:none;background:none;cursor:pointer;" />
@@ -589,6 +629,15 @@
       <div class="field">
         <label>רוחב עמודת משימות (%)</label>
         <input type="number" id="setColTasks" min="12" max="45" />
+      </div>
+      <div class="field">
+        <label>גודל פונט כותרת פתק (px)</label>
+        <input type="number" id="setTitleSize" min="11" max="24" />
+      </div>
+      <div class="field" style="justify-content:flex-end;">
+        <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;padding:8px 0;">
+          <input type="checkbox" id="setTitleBold" /> כותרת פתק מודגשת (Bold)
+        </label>
       </div>
       <div class="field">
         <label>טווח שעות עבור "חדשים"</label>
@@ -624,7 +673,7 @@
 </div>
 
 <script>
-  const API_URL = 'https://script.google.com/macros/s/AKfycbyY4csBr6bhDQ5il5yWbUKmRBauyPU-HYEJ8mMqwAGap8RykF_MSgA0hHTxkv6Gf9P7/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbyY4csBr6bhDQ5i15yWbUKmRBauyPU-HYEJ8mMqwAGap8RykF_MSgaOhHTxkv6Gf9P7/exec';
 
   const LS_STATE = 'custom_notes_state_v3';
   const LS_TOKEN = 'custom_notes_token_v3';
@@ -653,7 +702,9 @@
       defaultCalDuration: 30,
       accentColor: '#2563eb',
       colTagsWidth: 15,
-      colTasksWidth: 20
+      colTasksWidth: 20,
+      titleFontSize: 15,
+      titleBold: false
     }
   };
 
@@ -670,6 +721,11 @@
   let undoTimer = null;
   let syncTimer = null;
   let dragNoteId = null;
+
+  // Drag state for Tag & Group Management (both modal and sidebar)
+  let dragMgmtType = null; // 'group' | 'tag'
+  let dragMgmtId = null;
+  let dragMgmtGroupId = null;
 
   /* ==================== Auth & Init ==================== */
   function getToken() {
@@ -764,12 +820,18 @@
     d.title = title;
   }
 
+  function isTitleBold() {
+    return state.settings.titleBold === true || state.settings.titleBold === 'true';
+  }
+
   function applyThemeSettings() {
     const s = state.settings;
     document.documentElement.style.setProperty('--accent', s.accentColor || '#2563eb');
     document.documentElement.style.setProperty('--grid-cols', Number(s.gridColumns) || 4);
     document.documentElement.style.setProperty('--col-tags', (Number(s.colTagsWidth) || 15) + '%');
     document.documentElement.style.setProperty('--col-tasks', (Number(s.colTasksWidth) || 20) + '%');
+    document.documentElement.style.setProperty('--card-title-size', (Number(s.titleFontSize) || 15) + 'px');
+    document.documentElement.style.setProperty('--card-title-weight', isTitleBold() ? '700' : '400');
   }
 
   function persistAndSync() {
@@ -1064,8 +1126,10 @@
   function renderTagsSidebar() {
     const el = document.getElementById('tagsTree');
     let html = `
-      <button class="tag-nav-btn ${activeNav.type === 'all' ? 'active' : ''}" onclick="selectNav('all')"><span>הכל</span></button>
-      <button class="tag-nav-btn ${activeNav.type === 'untagged' ? 'active' : ''}" onclick="selectNav('untagged')"><span>ללא תגית</span></button>
+      <div class="top-nav-row">
+        <button class="tag-nav-btn ${activeNav.type === 'all' ? 'active' : ''}" onclick="selectNav('all')"><span>הכל</span></button>
+        <button class="tag-nav-btn ${activeNav.type === 'untagged' ? 'active' : ''}" onclick="selectNav('untagged')"><span>ללא תגית</span></button>
+      </div>
       <div class="sidebar-divider"></div>
     `;
 
@@ -1075,7 +1139,12 @@
       const gTags = state.tags.filter(t => t.groupId === g.id);
 
       html += `
-        <div>
+        <div class="sidebar-group-wrap" draggable="true"
+             ondragstart="onSideGroupDragStart(event, '${g.id}')"
+             ondragend="onMgmtDragEnd(event)"
+             ondragover="onMgmtGroupDragOver(event, '${g.id}')"
+             ondragleave="onMgmtDragLeave(event)"
+             ondrop="onMgmtGroupDrop(event, '${g.id}')">
           <button class="tag-nav-btn ${isGroupActive ? 'active' : ''}" onclick="selectNav('group', '${g.id}')">
             <span class="group-row">
               <span class="tag-dot" style="background:${g.color}"></span>
@@ -1087,6 +1156,12 @@
             <div class="subtags-wrap">
               ${gTags.map(t => `
                 <button class="tag-nav-btn subtag-btn ${activeNav.type === 'tag' && activeNav.id === t.id ? 'active' : ''}"
+                        draggable="true"
+                        ondragstart="onSideTagDragStart(event, '${t.id}', '${g.id}')"
+                        ondragend="onMgmtDragEnd(event)"
+                        ondragover="onMgmtTagDragOver(event, '${t.id}', '${g.id}')"
+                        ondragleave="onMgmtDragLeave(event)"
+                        ondrop="onMgmtTagDrop(event, '${t.id}', '${g.id}')"
                         onclick="selectNav('tag', '${t.id}')">
                   <span class="group-row">
                     <span class="tag-dot" style="background:${t.color || g.color};width:8px;height:8px;"></span>
@@ -1587,7 +1662,7 @@
     persistAndSync();
   }
 
-  /* ==================== Groups & Tags Management ==================== */
+  /* ==================== Groups & Tags Management + Drag Reordering ==================== */
   function openTagMgmtModal() {
     renderTagMgmtList();
     document.getElementById('tagMgmtBackdrop').classList.add('open');
@@ -1598,15 +1673,27 @@
     el.innerHTML = state.groups.map(g => {
       const gTags = state.tags.filter(t => t.groupId === g.id);
       return `
-        <div class="mgmt-group-card">
+        <div class="mgmt-group-card" draggable="true"
+             ondragstart="onMgmtGroupDragStart(event, '${g.id}')"
+             ondragend="onMgmtDragEnd(event)"
+             ondragover="onMgmtGroupDragOver(event, '${g.id}')"
+             ondragleave="onMgmtDragLeave(event)"
+             ondrop="onMgmtGroupDrop(event, '${g.id}')">
           <div style="display:flex;align-items:center;gap:8px;">
+            <span class="drag-handle" title="גרור לשינוי סדר הקבוצה">⋮⋮</span>
             <input type="color" value="${g.color}" onchange="updateGroupColor('${g.id}', this.value)" style="width:30px;height:28px;border:none;background:none;cursor:pointer;" />
             <input type="text" value="${escapeHtml(g.name)}" onchange="updateGroupName('${g.id}', this.value)" style="flex:1;font-weight:700;padding:4px 8px;border:1px solid var(--border);border-radius:6px;" />
             <button onclick="deleteGroup('${g.id}')" style="color:#dc2626;border-color:#fecaca;padding:4px 8px;">מחק קבוצה</button>
           </div>
-          <div style="display:flex;flex-direction:column;gap:5px;padding-right:16px;">
+          <div style="display:flex;flex-direction:column;gap:4px;padding-right:18px;">
             ${gTags.map(t => `
-              <div style="display:flex;align-items:center;gap:6px;">
+              <div class="mgmt-tag-row" draggable="true"
+                   ondragstart="onMgmtTagDragStart(event, '${t.id}', '${g.id}')"
+                   ondragend="onMgmtDragEnd(event)"
+                   ondragover="onMgmtTagDragOver(event, '${t.id}', '${g.id}')"
+                   ondragleave="onMgmtDragLeave(event)"
+                   ondrop="onMgmtTagDrop(event, '${t.id}', '${g.id}')">
+                <span class="drag-handle" title="גרור לשינוי סדר התגית">⋮⋮</span>
                 <input type="color" value="${t.color || g.color}" onchange="updateTagColor('${t.id}', this.value)" style="width:24px;height:24px;border:none;background:none;cursor:pointer;" />
                 <input type="text" value="${escapeHtml(t.name)}" onchange="updateTagName('${t.id}', this.value)" style="flex:1;padding:3px 7px;border:1px solid var(--border);border-radius:6px;font-size:0.85rem;" />
                 <button onclick="deleteTag('${t.id}')" style="border:none;color:#94a3b8;">✕</button>
@@ -1620,6 +1707,92 @@
         </div>
       `;
     }).join('');
+  }
+
+  function onSideGroupDragStart(e, gid) {
+    dragMgmtType = 'group';
+    dragMgmtId = gid;
+    e.dataTransfer.setData('text/plain', gid);
+    e.currentTarget.classList.add('dragging');
+  }
+
+  function onSideTagDragStart(e, tid, gid) {
+    e.stopPropagation();
+    dragMgmtType = 'tag';
+    dragMgmtId = tid;
+    dragMgmtGroupId = gid;
+    e.dataTransfer.setData('text/plain', tid);
+    e.currentTarget.classList.add('dragging');
+  }
+
+  function onMgmtGroupDragStart(e, gid) {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON') { e.preventDefault(); return; }
+    dragMgmtType = 'group';
+    dragMgmtId = gid;
+    e.dataTransfer.setData('text/plain', gid);
+    e.currentTarget.classList.add('dragging');
+  }
+
+  function onMgmtGroupDragOver(e, targetGid) {
+    if (dragMgmtType !== 'group' || dragMgmtId === targetGid) return;
+    e.preventDefault();
+    e.currentTarget.classList.add('drop-target');
+  }
+
+  function onMgmtGroupDrop(e, targetGid) {
+    if (dragMgmtType !== 'group' || dragMgmtId === targetGid) return;
+    e.preventDefault();
+    e.currentTarget.classList.remove('drop-target');
+    const fromIdx = state.groups.findIndex(g => g.id === dragMgmtId);
+    const toIdx = state.groups.findIndex(g => g.id === targetGid);
+    if (fromIdx < 0 || toIdx < 0) return;
+    const [moved] = state.groups.splice(fromIdx, 1);
+    state.groups.splice(toIdx, 0, moved);
+    state.groups.forEach((g, i) => { g.order = i + 1; });
+    if (document.getElementById('tagMgmtBackdrop').classList.contains('open')) renderTagMgmtList();
+    persistAndSync();
+  }
+
+  function onMgmtTagDragStart(e, tid, gid) {
+    e.stopPropagation();
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON') { e.preventDefault(); return; }
+    dragMgmtType = 'tag';
+    dragMgmtId = tid;
+    dragMgmtGroupId = gid;
+    e.dataTransfer.setData('text/plain', tid);
+    e.currentTarget.classList.add('dragging');
+  }
+
+  function onMgmtTagDragOver(e, targetTid, targetGid) {
+    if (dragMgmtType !== 'tag' || dragMgmtGroupId !== targetGid || dragMgmtId === targetTid) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.currentTarget.classList.add('drop-target');
+  }
+
+  function onMgmtTagDrop(e, targetTid, targetGid) {
+    if (dragMgmtType !== 'tag' || dragMgmtGroupId !== targetGid || dragMgmtId === targetTid) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.currentTarget.classList.remove('drop-target');
+    const fromIdx = state.tags.findIndex(t => t.id === dragMgmtId);
+    const toIdx = state.tags.findIndex(t => t.id === targetTid);
+    if (fromIdx < 0 || toIdx < 0) return;
+    const [moved] = state.tags.splice(fromIdx, 1);
+    state.tags.splice(toIdx, 0, moved);
+    if (document.getElementById('tagMgmtBackdrop').classList.contains('open')) renderTagMgmtList();
+    persistAndSync();
+  }
+
+  function onMgmtDragLeave(e) {
+    e.currentTarget.classList.remove('drop-target');
+  }
+
+  function onMgmtDragEnd(e) {
+    dragMgmtType = null;
+    dragMgmtId = null;
+    dragMgmtGroupId = null;
+    document.querySelectorAll('.dragging, .drop-target').forEach(el => el.classList.remove('dragging', 'drop-target'));
   }
 
   function createGroup() {
@@ -1717,6 +1890,8 @@
     const s = state.settings;
     document.getElementById('setColTags').value = s.colTagsWidth || 15;
     document.getElementById('setColTasks').value = s.colTasksWidth || 20;
+    document.getElementById('setTitleSize').value = s.titleFontSize || 15;
+    document.getElementById('setTitleBold').checked = isTitleBold();
     document.getElementById('setNewHours').value = s.newHours || 24;
     document.getElementById('setGridCols').value = s.gridColumns || 4;
     document.getElementById('setCalDur').value = s.defaultCalDuration || 30;
@@ -1727,6 +1902,8 @@
   function saveSettingsModal() {
     state.settings.colTagsWidth = Math.min(35, Math.max(10, Number(document.getElementById('setColTags').value) || 15));
     state.settings.colTasksWidth = Math.min(45, Math.max(12, Number(document.getElementById('setColTasks').value) || 20));
+    state.settings.titleFontSize = Math.min(24, Math.max(11, Number(document.getElementById('setTitleSize').value) || 15));
+    state.settings.titleBold = document.getElementById('setTitleBold').checked;
     state.settings.newHours = Math.max(1, Number(document.getElementById('setNewHours').value) || 24);
     state.settings.gridColumns = Math.min(6, Math.max(2, Number(document.getElementById('setGridCols').value) || 4));
     state.settings.defaultCalDuration = Math.max(5, Number(document.getElementById('setCalDur').value) || 30);
