@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="משימות ורעיונות" />
   <meta name="theme-color" content="#ffffff" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232563eb'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='white'>✓</text></svg>" />
@@ -21,10 +20,12 @@
       --accent: #2563eb;
       --star: #f59e0b;
       --urgent: #ef4444;
-      --radius: 12px;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --radius: 10px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.07);
       --shadow-lg: 0 20px 35px -5px rgba(15, 23, 42, 0.22);
       --grid-cols: 4;
+      --col-tags: 15%;
+      --col-tasks: 20%;
     }
 
     * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
@@ -41,35 +42,57 @@
     button.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
     button.primary:hover { filter: brightness(0.93); }
     button.icon-only {
-      width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
-      font-size: 1.15rem; border-radius: 9px;
+      width: 34px; height: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 1.05rem; border-radius: 8px;
     }
+
+    /* ==================== Login Overlay ==================== */
+    .login-overlay {
+      position: fixed; inset: 0; background: var(--bg); z-index: 500;
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .login-overlay.open { display: flex; }
+    .login-box {
+      background: var(--surface); border-radius: 16px; padding: 28px 24px; width: 100%; max-width: 360px;
+      box-shadow: var(--shadow-lg); display: flex; flex-direction: column; gap: 14px; text-align: center;
+    }
+    .login-box h2 { margin: 0; font-size: 1.2rem; }
+    .login-box input[type="password"] {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 9px;
+      font-size: 1rem; text-align: center; outline: none;
+    }
+    .login-box input[type="password"]:focus { border-color: var(--accent); }
+    .login-err { color: #dc2626; font-size: 0.84rem; min-height: 18px; }
 
     /* ==================== Top Bar ==================== */
     header {
       background: var(--surface); border-bottom: 1px solid var(--border);
-      padding: 10px 16px; display: flex; align-items: center; gap: 10px; z-index: 20; flex-shrink: 0;
+      padding: 8px 14px; display: flex; align-items: center; gap: 10px; z-index: 20; flex-shrink: 0;
     }
     .mobile-menu-btn { display: none; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; }
     .filter-bar { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
     .filter-bar::-webkit-scrollbar { display: none; }
     .filter-btn {
-      white-space: nowrap; padding: 6px 13px; border-radius: 999px; font-size: 0.85rem;
+      white-space: nowrap; padding: 5px 12px; border-radius: 999px; font-size: 0.84rem;
       border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); font-weight: 500;
     }
     .filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
 
-    .search-wrap { flex: 1; max-width: 280px; margin-right: auto; position: relative; }
+    .search-wrap { flex: 1; max-width: 260px; margin-right: auto; position: relative; display: flex; align-items: center; }
     .search-wrap input {
-      width: 100%; padding: 7px 12px 7px 30px; border: 1px solid var(--border); border-radius: 999px;
-      font-size: 0.86rem; background: var(--surface-alt); color: var(--text); outline: none;
+      width: 100%; padding: 6px 12px 6px 28px; border: 1px solid var(--border); border-radius: 999px;
+      font-size: 0.85rem; background: var(--surface-alt); color: var(--text); outline: none;
     }
     .search-wrap input:focus { border-color: var(--accent); background: var(--surface); }
-
-    .header-left { display: flex; align-items: center; gap: 8px; }
-    .sync-dot {
-      width: 9px; height: 9px; border-radius: 50%; background: #94a3b8; display: inline-block;
+    .search-clear {
+      position: absolute; left: 7px; border: none; background: transparent; color: var(--text-muted);
+      font-size: 0.85rem; padding: 2px 5px; display: none; line-height: 1;
     }
+    .search-clear.visible { display: inline-block; }
+    .search-clear:hover { color: var(--text); background: transparent; }
+
+    .header-left { display: flex; align-items: center; gap: 7px; }
+    .sync-dot { width: 9px; height: 9px; border-radius: 50%; background: #94a3b8; display: inline-block; }
     .sync-dot.ok { background: #16a34a; }
     .sync-dot.syncing { background: #eab308; animation: pulse 1s infinite; }
     .sync-dot.err { background: #ef4444; }
@@ -83,93 +106,123 @@
     }
     .mobile-tab.active { background: var(--accent); color: #fff; }
 
-    /* ==================== 3-Column Desktop Layout (20% | 20% | 60%) ==================== */
+    /* ==================== 3-Column Resizable Layout ==================== */
     main {
-      flex: 1; display: grid; grid-template-columns: 20% 20% 60%; overflow: hidden; position: relative;
+      flex: 1; display: grid;
+      grid-template-columns: var(--col-tags) 5px var(--col-tasks) 5px 1fr;
+      overflow: hidden; position: relative;
     }
+    .col-resizer {
+      background: var(--border); cursor: col-resize; transition: background 0.15s; z-index: 5;
+    }
+    .col-resizer:hover, .col-resizer.active { background: var(--accent); }
 
     /* Column 1: Tags Sidebar */
     .col-tags {
-      background: var(--surface); border-left: 1px solid var(--border);
-      display: flex; flex-direction: column; height: 100%; overflow: hidden;
+      background: var(--surface); display: flex; flex-direction: column; height: 100%; overflow: hidden;
     }
     .col-header {
-      padding: 12px 14px; font-weight: 700; font-size: 0.98rem; border-bottom: 1px solid var(--border);
+      padding: 9px 12px; font-weight: 700; font-size: 0.94rem; border-bottom: 1px solid var(--border);
       display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
     }
-    .tags-scroll { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 4px; }
+    .tags-scroll { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 3px; }
     .tag-nav-btn {
-      width: 100%; text-align: right; padding: 8px 10px; border-radius: 8px; border: 1px solid transparent;
+      width: 100%; text-align: right; padding: 7px 9px; border-radius: 7px; border: 1px solid transparent;
       background: transparent; display: flex; align-items: center; justify-content: space-between;
-      font-size: 0.9rem; color: var(--text); font-weight: 500;
+      font-size: 0.87rem; color: var(--text); font-weight: 500;
     }
     .tag-nav-btn:hover { background: var(--surface-alt); }
     .tag-nav-btn.active { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); font-weight: 700; border-color: color-mix(in srgb, var(--accent) 28%, transparent); }
-    .tag-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
-    .group-row { display: flex; align-items: center; gap: 8px; }
-    .subtags-wrap { padding-right: 18px; display: flex; flex-direction: column; gap: 2px; margin-top: 2px; margin-bottom: 4px; }
-    .subtag-btn { padding: 6px 10px; font-size: 0.85rem; }
-    .sidebar-divider { height: 1px; background: var(--border); margin: 8px 0; }
-    .tags-footer { padding: 10px; border-top: 1px solid var(--border); flex-shrink: 0; }
-    .tags-footer button { width: 100%; }
+    .tag-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
+    .group-row { display: flex; align-items: center; gap: 7px; overflow: hidden; }
+    .group-row span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .subtags-wrap { padding-right: 16px; display: flex; flex-direction: column; gap: 2px; margin-top: 2px; margin-bottom: 4px; }
+    .subtag-btn { padding: 5px 8px; font-size: 0.83rem; }
+    .sidebar-divider { height: 1px; background: var(--border); margin: 6px 0; }
 
     /* Column 2: Tasks */
     .col-tasks {
       background: color-mix(in srgb, var(--bg) 60%, var(--surface));
-      border-left: 1px solid var(--border);
       display: flex; flex-direction: column; height: 100%; overflow: hidden;
     }
-    .tasks-scroll { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .tasks-scroll { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 7px; transition: background 0.15s; }
+    .tasks-scroll.drag-over { background: color-mix(in srgb, var(--accent) 10%, transparent); outline: 2px dashed var(--accent); outline-offset: -4px; }
 
     /* Column 3: Ideas & Reminders Grid */
     .col-ideas {
       display: flex; flex-direction: column; height: 100%; overflow: hidden;
     }
-    .ideas-grid-wrap { flex: 1; overflow-y: auto; padding: 14px; }
+    .ideas-grid-wrap { flex: 1; overflow-y: auto; padding: 10px 12px; }
     .ideas-grid {
       display: grid; grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
-      gap: 12px; align-items: start; min-height: 100%;
+      gap: 10px; align-items: start; min-height: 100%;
     }
     .idea-col {
-      display: flex; flex-direction: column; gap: 10px; min-height: 220px;
-      padding: 6px; border-radius: 10px; transition: background 0.15s;
+      display: flex; flex-direction: column; gap: 2px; min-height: 240px;
+      padding: 4px; border-radius: 10px; transition: background 0.15s;
     }
     .idea-col.drag-over { background: color-mix(in srgb, var(--accent) 10%, transparent); outline: 2px dashed var(--accent); }
 
-    /* ==================== Minimal Note Card ==================== */
+    /* ==================== Compact Note Card ==================== */
     .note-card {
-      background: var(--surface); border-radius: var(--radius); padding: 12px 13px;
+      background: var(--surface); border-radius: var(--radius); padding: 7px 10px;
       box-shadow: var(--shadow); cursor: pointer; transition: transform 0.12s, box-shadow 0.12s;
-      border: 1px solid var(--border); display: flex; flex-direction: column; gap: 5px;
+      border: 1px solid var(--border); display: flex; flex-direction: column; gap: 2px;
       user-select: none;
     }
-    .note-card:hover { box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1); transform: translateY(-1px); }
+    .note-card:hover { box-shadow: 0 3px 10px rgba(15, 23, 42, 0.1); transform: translateY(-1px); }
     .note-card.dragging { opacity: 0.45; }
     .note-card.drop-target { border-top: 3px solid var(--accent); }
 
     .note-title {
-      font-size: 0.98rem; font-weight: 700; line-height: 1.35; color: var(--text);
+      font-size: 0.94rem; font-weight: 400; line-height: 1.25; color: var(--text);
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
       word-break: break-word;
     }
     .note-details {
-      font-size: 0.78rem; line-height: 1.4; color: var(--text-muted);
+      font-size: 0.76rem; line-height: 1.28; color: var(--text-muted);
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
       word-break: break-word;
     }
     .note-footer {
-      display: flex; align-items: center; justify-content: space-between; margin-top: 4px;
-      font-size: 0.75rem; min-height: 18px;
+      display: flex; align-items: center; justify-content: space-between; margin-top: 1px;
+      font-size: 0.72rem; min-height: 15px; line-height: 1;
     }
-    .note-datetime { color: var(--text-muted); font-weight: 500; direction: ltr; unicode-bidi: embed; }
-    .note-indicators { display: inline-flex; align-items: center; gap: 5px; margin-right: auto; }
-    .ind-urgent { color: var(--urgent); font-weight: 900; font-size: 0.92rem; letter-spacing: 1px; }
-    .ind-star { color: var(--star); font-weight: 900; font-size: 0.92rem; letter-spacing: 1px; }
+    .note-datetime { color: var(--text-muted); font-weight: 500; display: inline-flex; gap: 5px; }
+    .note-indicators { display: inline-flex; align-items: center; gap: 4px; margin-right: auto; }
+    .ind-urgent { color: var(--urgent); font-weight: 900; font-size: 0.88rem; letter-spacing: 1px; }
+    .ind-star { color: var(--star); font-weight: 900; font-size: 0.88rem; letter-spacing: 1px; }
 
-    /* Manual Cluster Divider */
-    .cluster-divider {
-      height: 0; border: none; border-top: 2px dashed #cbd5e1; margin: 4px 6px;
+    /* Hover Zone Below Idea Card to Insert Independent Divider */
+    .idea-item-wrap { display: flex; flex-direction: column; }
+    .insert-div-zone {
+      height: 10px; display: flex; align-items: center; justify-content: center;
+      position: relative; opacity: 0; transition: opacity 0.15s;
     }
+    .idea-item-wrap:hover .insert-div-zone, .insert-div-zone:hover { opacity: 1; }
+    .insert-div-btn {
+      width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-muted); font-size: 0.75rem; font-weight: 700;
+      padding: 0; display: inline-flex; align-items: center; justify-content: center; line-height: 1;
+      box-shadow: var(--shadow);
+    }
+    .insert-div-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* Independent Draggable Divider Object */
+    .divider-obj {
+      display: flex; align-items: center; gap: 6px; padding: 6px 4px; cursor: grab;
+      border-radius: 6px; position: relative; transition: background 0.15s;
+    }
+    .divider-obj:hover { background: #e2e8f080; }
+    .divider-obj.dragging { opacity: 0.4; }
+    .divider-obj.drop-target { border-top: 3px solid var(--accent); }
+    .divider-line { flex: 1; height: 0; border-top: 2px dashed #94a3b8; }
+    .divider-del-btn {
+      opacity: 0; border: none; background: transparent; color: #dc2626; font-size: 0.8rem;
+      padding: 1px 5px; line-height: 1; transition: opacity 0.15s;
+    }
+    .divider-obj:hover .divider-del-btn { opacity: 1; }
+
     .mobile-col-sep {
       display: none; align-items: center; gap: 10px; margin: 14px 0 8px;
       color: var(--text-muted); font-size: 0.78rem; font-weight: 700;
@@ -198,25 +251,21 @@
       display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
       font-size: 0.78rem; font-weight: 600;
     }
-    .chip-tag button {
-      border: none; background: none; padding: 0; font-size: 0.8rem; color: inherit; opacity: 0.75;
-    }
+    .chip-tag button { border: none; background: none; padding: 0; font-size: 0.8rem; color: inherit; opacity: 0.75; }
     .chip-tag button:hover { opacity: 1; background: none; }
     .mobile-tag-trigger { display: none; padding: 3px 10px; font-size: 0.78rem; border-radius: 999px; }
 
-    /* Auto-growing Title & Details Textareas */
     .modal-title-input {
-      width: 100%; border: none; outline: none; font-size: 1.35rem; font-weight: 700; line-height: 1.35;
+      width: 100%; border: none; outline: none; font-size: 1.3rem; font-weight: 400; line-height: 1.35;
       color: var(--text); background: transparent; padding: 4px 0;
       resize: none; overflow: hidden; word-wrap: break-word; flex-shrink: 0;
     }
     .modal-details-input {
-      width: 100%; border: none; outline: none; font-size: 0.95rem; line-height: 1.55;
+      width: 100%; border: none; outline: none; font-size: 0.95rem; line-height: 1.5;
       color: var(--text); background: transparent; padding: 2px 0;
       resize: none; overflow: hidden; min-height: 85px; word-wrap: break-word; flex-shrink: 0;
     }
 
-    /* Checklist inside Modal */
     .checklist-section { border-top: 1px solid var(--border); padding-top: 10px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
     .checklist-row { display: flex; align-items: center; gap: 8px; }
     .checklist-row input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; }
@@ -230,14 +279,12 @@
     }
     .checklist-add input:focus { border-color: var(--accent); border-style: solid; }
 
-    /* Idea Extra Controls (Col & Divider) */
     .idea-extra-bar {
-      display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 8px 10px;
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 7px 10px;
       background: var(--surface-alt); border-radius: 8px; font-size: 0.83rem; color: var(--text-muted); flex-shrink: 0;
     }
     .idea-extra-bar select { padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); }
 
-    /* Schedule Popover Bar */
     .schedule-bar {
       display: none; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 10px;
       background: #eff6ff; border-radius: 8px; margin-bottom: 8px; font-size: 0.84rem; flex-shrink: 0;
@@ -245,18 +292,14 @@
     .schedule-bar.open { display: flex; }
     .schedule-bar input { padding: 5px 8px; border: 1px solid #bfdbfe; border-radius: 6px; font-size: 0.85rem; }
 
-    /* Bottom Toolbar in Note Modal */
     .modal-bottom-bar {
       border-top: 1px solid var(--border); padding-top: 12px; margin-top: 8px;
       display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; flex-shrink: 0;
     }
     .modal-bottom-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
-    /* Toggle Switch */
     .switch-wrap { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font-size: 0.88rem; font-weight: 600; }
-    .switch {
-      position: relative; width: 40px; height: 22px; background: #cbd5e1; border-radius: 999px; transition: 0.2s;
-    }
+    .switch { position: relative; width: 40px; height: 22px; background: #cbd5e1; border-radius: 999px; transition: 0.2s; }
     .switch::after {
       content: ''; position: absolute; top: 3px; right: 3px; width: 16px; height: 16px;
       background: #fff; border-radius: 50%; transition: 0.2s;
@@ -266,38 +309,25 @@
     .switch-wrap input:checked + .switch::after { transform: translateX(-18px); }
 
     .rating-group { display: inline-flex; align-items: center; gap: 2px; background: var(--surface-alt); padding: 3px 7px; border-radius: 8px; border: 1px solid var(--border); }
-    .rate-btn {
-      border: none; background: transparent; padding: 2px 4px; font-size: 1.15rem; font-weight: 900;
-      color: #cbd5e1; line-height: 1;
-    }
+    .rate-btn { border: none; background: transparent; padding: 2px 4px; font-size: 1.15rem; font-weight: 900; color: #cbd5e1; line-height: 1; }
     .rate-btn:hover { background: transparent; transform: scale(1.15); }
     .rate-btn.active-urgent { color: var(--urgent); }
     .rate-btn.active-star { color: var(--star); }
 
-    /* Left Column inside Note Modal (Tag Selector) */
     .note-modal-tags {
       background: var(--surface-alt); border-right: 1px solid var(--border);
       display: flex; flex-direction: column; height: 100%; overflow: hidden; padding: 12px;
     }
     .note-modal-tags h4 { margin: 0 0 8px; font-size: 0.92rem; display: flex; justify-content: space-between; align-items: center; }
-    .tag-search-input {
-      width: 100%; padding: 6px 9px; border: 1px solid var(--border); border-radius: 7px;
-      font-size: 0.82rem; margin-bottom: 8px; outline: none;
-    }
+    .tag-search-input { width: 100%; padding: 6px 9px; border: 1px solid var(--border); border-radius: 7px; font-size: 0.82rem; margin-bottom: 8px; outline: none; }
     .modal-tags-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
-    .m-group-header {
-      font-size: 0.8rem; font-weight: 700; color: var(--text-muted); padding: 5px 6px;
-      cursor: pointer; display: flex; align-items: center; justify-content: space-between; border-radius: 6px;
-    }
+    .m-group-header { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); padding: 5px 6px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; border-radius: 6px; }
     .m-group-header:hover { background: #e2e8f066; }
-    .m-tag-item {
-      display: flex; align-items: center; justify-content: space-between; padding: 5px 8px;
-      border-radius: 6px; font-size: 0.84rem; cursor: pointer; margin-right: 8px;
-    }
+    .m-tag-item { display: flex; align-items: center; justify-content: space-between; padding: 5px 8px; border-radius: 6px; font-size: 0.84rem; cursor: pointer; margin-right: 8px; }
     .m-tag-item:hover { background: #e2e8f066; }
     .m-tag-item.selected { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); font-weight: 600; }
 
-    /* ==================== Standard Modals (Settings, Tag Mgmt, Archive) ==================== */
+    /* ==================== Standard Modals ==================== */
     .std-modal {
       background: var(--surface); border-radius: 14px; width: 100%; max-width: 520px;
       max-height: 88vh; overflow-y: auto; padding: 20px; box-shadow: var(--shadow-lg);
@@ -322,9 +352,7 @@
       border-radius: 50%; background: var(--accent); color: #fff; border: none; font-size: 1.7rem;
       box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35); z-index: 40; align-items: center; justify-content: center;
     }
-    .drawer-overlay {
-      display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.4); z-index: 45;
-    }
+    .drawer-overlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.4); z-index: 45; }
     .drawer-overlay.open { display: block; }
 
     /* ==================== Mobile Responsive (< 768px) ==================== */
@@ -338,6 +366,7 @@
 
       .mobile-tabs { display: flex; }
       .mobile-fab { display: flex; }
+      .col-resizer { display: none; }
 
       main { display: block; overflow: hidden; }
       .col-tags {
@@ -346,30 +375,41 @@
       }
       .col-tags.mobile-open { right: 0; }
 
-      .col-tasks, .col-ideas { display: none; height: 100%; border-left: none; }
+      .col-tasks, .col-ideas { display: none; height: 100%; }
       .col-tasks.mobile-active, .col-ideas.mobile-active { display: flex; }
       .col-tasks .col-header, .col-ideas .col-header { display: none; }
 
-      /* Stacked Ideas Grid on Mobile */
       .ideas-grid { display: flex; flex-direction: column; gap: 0; }
-      .idea-col { min-height: auto; padding: 0; }
+      .idea-col { min-height: auto; padding: 0; gap: 6px; }
       .mobile-col-sep { display: flex; }
+      .insert-div-zone { display: none; }
+      .divider-del-btn { opacity: 1; }
 
-      /* Fullscreen Note Modal on Mobile */
       .modal-backdrop { padding: 0; }
       .note-modal {
         max-width: none; height: 100vh; max-height: 100vh; border-radius: 0;
         grid-template-columns: 1fr; position: relative;
       }
       .mobile-tag-trigger { display: inline-flex; }
-      .note-modal-tags {
-        position: absolute; inset: 0; z-index: 10; border-right: none; display: none;
-      }
+      .note-modal-tags { position: absolute; inset: 0; z-index: 10; border-right: none; display: none; }
       .note-modal-tags.mobile-tags-open { display: flex; }
     }
   </style>
 </head>
 <body>
+
+<!-- ==================== Login Overlay ==================== -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-box">
+    <h2>🔐 כניסה למערכת</h2>
+    <input type="password" id="loginPass" placeholder="הזן סיסמה..." onkeydown="if(event.key==='Enter') submitLogin()" />
+    <label style="display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:0.88rem;cursor:pointer;">
+      <input type="checkbox" id="loginRemember" checked /> זכור אותי במכשיר זה
+    </label>
+    <button class="primary" id="loginBtn" onclick="submitLogin()" style="padding:9px;">כניסה</button>
+    <div class="login-err" id="loginErr"></div>
+  </div>
+</div>
 
 <!-- Top Bar -->
 <header>
@@ -385,11 +425,12 @@
   </div>
 
   <div class="search-wrap">
-    <input type="text" id="searchInput" placeholder="חיפוש בפתקים..." oninput="render()" />
+    <input type="text" id="searchInput" placeholder="חיפוש בפתקים..." oninput="onSearchInput()" />
+    <button class="search-clear" id="searchClearBtn" onclick="clearSearch()" title="נקה חיפוש">✕</button>
   </div>
 
   <div class="header-left">
-    <span id="syncDot" class="sync-dot" title="לא מחובר לענן"></span>
+    <span id="syncDot" class="sync-dot" title="מצב סנכרון"></span>
     <button class="icon-only" onclick="openArchiveModal()" title="ארכיון משימות שהושלמו">📦</button>
     <button class="icon-only" onclick="openSettingsModal()" title="הגדרות">⚙️</button>
   </div>
@@ -401,32 +442,34 @@
   <button class="mobile-tab" id="mTabIdeas" onclick="setMobileTab('ideas')">רעיונות ותזכורות (<span id="mCountIdeas">0</span>)</button>
 </div>
 
-<!-- Drawer Backdrop for Mobile -->
 <div class="drawer-overlay" id="drawerOverlay" onclick="toggleMobileDrawer(false)"></div>
 
-<!-- Main 3-Column Workspace -->
-<main>
-  <!-- Col 1: Groups & Tags (20%) -->
+<!-- Main 3-Column Resizable Workspace -->
+<main id="mainWorkspace">
+  <!-- Col 1: Groups & Tags -->
   <aside class="col-tags" id="tagsSidebar">
     <div class="col-header">
       <span>תגיות</span>
+      <button class="icon-only" onclick="openTagMgmtModal()" title="ניהול קבוצות ותגיות">🏷️</button>
     </div>
     <div class="tags-scroll" id="tagsTree"></div>
-    <div class="tags-footer">
-      <button onclick="openTagMgmtModal()">🏷️ ניהול תגיות</button>
-    </div>
   </aside>
 
-  <!-- Col 2: Tasks (20%) -->
+  <div class="col-resizer" id="resizer1" title="גרור לשינוי רוחב עמודת התגיות"></div>
+
+  <!-- Col 2: Tasks -->
   <section class="col-tasks mobile-active" id="paneTasks">
     <div class="col-header">
       <span>משימות</span>
       <button class="icon-only" onclick="openNewNote('task')" title="משימה חדשה בתגית הנוכחית">+</button>
     </div>
-    <div class="tasks-scroll" id="tasksList"></div>
+    <div class="tasks-scroll" id="tasksList"
+         ondragover="onTasksDragOver(event)" ondragleave="onTasksDragLeave(event)" ondrop="onTasksDrop(event)"></div>
   </section>
 
-  <!-- Col 3: Ideas & Reminders (60%) -->
+  <div class="col-resizer" id="resizer2" title="גרור לשינוי רוחב עמודת המשימות"></div>
+
+  <!-- Col 3: Ideas & Reminders Grid -->
   <section class="col-ideas" id="paneIdeas">
     <div class="col-header">
       <span>רעיונות / תזכורות</span>
@@ -438,20 +481,17 @@
   </section>
 </main>
 
-<!-- Mobile Context-Aware FAB -->
 <button class="mobile-fab" onclick="openNewNote(mobileTab === 'tasks' ? 'task' : 'idea')" title="חדש">+</button>
 
 <!-- ==================== Note Create / Edit Modal ==================== -->
 <div class="modal-backdrop" id="noteModalBackdrop" onclick="if(event.target===this) closeAndSaveNoteModal()">
   <div class="note-modal">
-    <!-- Right Main Panel -->
     <div class="note-modal-main">
       <div class="note-modal-scroll">
         <div class="chips-row" id="modalSelectedChips"></div>
         <textarea id="mTitle" class="modal-title-input" rows="1" placeholder="כותרת הפתק..." oninput="autoResize(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('mDetails').focus();}"></textarea>
         <textarea id="mDetails" class="modal-details-input" rows="3" placeholder="פירוט הפתק..." oninput="autoResize(this)"></textarea>
 
-        <!-- Checklist -->
         <div class="checklist-section">
           <div id="mChecklistItems"></div>
           <div class="checklist-add">
@@ -460,19 +500,13 @@
           </div>
         </div>
 
-        <!-- Idea-only Grid Controls -->
         <div class="idea-extra-bar" id="mIdeaExtras" style="display:none;">
           <label>מיקום בגריד: טור
             <select id="mColSelect" onchange="editingNote.col = Number(this.value)"></select>
           </label>
-          <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
-            <input type="checkbox" id="mDividerAfter" onchange="editingNote.dividerAfter = this.checked" />
-            הוסף קו מפריד מתחת לפתק
-          </label>
         </div>
       </div>
 
-      <!-- Schedule Bar (toggled by תזמון) -->
       <div class="schedule-bar" id="mScheduleBar">
         <span>📅 תאריך:</span>
         <input type="date" id="mDueDate" onchange="onScheduleChange()" />
@@ -481,7 +515,6 @@
         <button style="margin-right:auto;font-size:0.78rem;" onclick="clearSchedule()">נקה תזמון</button>
       </div>
 
-      <!-- Bottom Action Bar -->
       <div class="modal-bottom-bar">
         <div class="modal-bottom-group">
           <label class="switch-wrap">
@@ -492,26 +525,25 @@
 
           <button id="mScheduleBtn" onclick="toggleScheduleBar()">📅 תזמון</button>
 
-          <div class="rating-group" title="דחיפות (לא דחוף / דחוף / דחוף מאוד)">
+          <div class="rating-group" title="דחיפות">
             <button class="rate-btn" id="mUrg1" onclick="setRating('urgency', 1)">!</button>
             <button class="rate-btn" id="mUrg2" onclick="setRating('urgency', 2)">!</button>
           </div>
 
-          <div class="rating-group" title="חשיבות (לא חשוב / חשוב / חשוב מאוד)">
+          <div class="rating-group" title="חשיבות">
             <button class="rate-btn" id="mImp1" onclick="setRating('importance', 1)">★</button>
             <button class="rate-btn" id="mImp2" onclick="setRating('importance', 2)">★</button>
           </div>
         </div>
 
         <div class="modal-bottom-group">
-          <button id="mCompleteBtn" onclick="archiveEditingNote()" title="סמן כהושלם (העבר לארכיון)" style="color:#15803d;border-color:#bbf7d0;">✓ הושלם</button>
+          <button id="mCompleteBtn" onclick="archiveEditingNote()" title="סמן כהושלם" style="color:#15803d;border-color:#bbf7d0;">✓ הושלם</button>
           <button id="mDeleteBtn" onclick="deleteEditingNote()" title="מחק פתק" style="color:#dc2626;border-color:#fecaca;">🗑️</button>
           <button onclick="closeAndSaveNoteModal()" title="סגור ושמור (Esc)">✕</button>
         </div>
       </div>
     </div>
 
-    <!-- Left Tags Panel -->
     <div class="note-modal-tags" id="noteModalTagsPanel">
       <h4>
         <span>תגיות</span>
@@ -547,9 +579,17 @@
 <!-- ==================== Settings Modal ==================== -->
 <div class="modal-backdrop" id="settingsBackdrop" onclick="if(event.target===this) closeModal('settingsBackdrop')">
   <div class="std-modal">
-    <h3><span>⚙️ הגדרות מערכת וחיבור לענן</span><button onclick="closeModal('settingsBackdrop')">✕</button></h3>
+    <h3><span>⚙️ הגדרות מערכת</span><button onclick="closeModal('settingsBackdrop')">✕</button></h3>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="field">
+        <label>רוחב עמודת תגיות (%)</label>
+        <input type="number" id="setColTags" min="10" max="35" />
+      </div>
+      <div class="field">
+        <label>רוחב עמודת משימות (%)</label>
+        <input type="number" id="setColTasks" min="12" max="45" />
+      </div>
       <div class="field">
         <label>טווח שעות עבור "חדשים"</label>
         <input type="number" id="setNewHours" min="1" max="720" />
@@ -568,41 +608,27 @@
       </div>
     </div>
 
-    <hr style="border:none;border-top:1px solid var(--border);width:100%;" />
-
-    <div class="field">
-      <label>כתובת Apps Script Web App URL</label>
-      <input type="text" id="setApiUrl" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" />
-    </div>
-    <div class="field">
-      <label>מפתח סודי (Secret Token)</label>
-      <input type="password" id="setToken" dir="ltr" placeholder="המפתח שהגדרת בקוד ה-Apps Script" />
-    </div>
-
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-      <button onclick="copyMagicLink()" style="flex:1;">🔗 העתק קישור התחברות מהירה (Magic Link)</button>
-      <span id="magicCopyMsg" style="font-size:0.8rem;color:#16a34a;font-weight:600;"></span>
-    </div>
-
     <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px;">
       <div style="display:flex;gap:6px;">
         <button onclick="exportJsonBackup()">💾 גיבוי JSON</button>
-        <button onclick="logoutCloud()" style="color:#dc2626;border-color:#fecaca;">התנתק (נקה מכשיר)</button>
+        <button onclick="logoutCloud()" style="color:#dc2626;border-color:#fecaca;">🚪 התנתק</button>
       </div>
       <button class="primary" onclick="saveSettingsModal()">שמור והחל</button>
     </div>
   </div>
 </div>
 
-<!-- Undo Toast -->
 <div class="toast" id="undoToast">
   <span id="undoMsg">הפעולה בוצעה</span>
   <button onclick="performUndo()">בטל</button>
 </div>
 
 <script>
-  const LS_STATE = 'custom_notes_state_v2';
-  const LS_CREDS = 'custom_notes_creds_v2';
+  // הדבק כאן את כתובת ה-Web App URL של ה-Google Apps Script שלך:
+  const API_URL = 'https://script.google.com/macros/s/AKfycbyY4csBr6bhDQ5il5yWbUKmRBauyPU-HYEJ8mMqwAGap8RykF_MSgA0hHTxkv6Gf9P7/exec';
+
+  const LS_STATE = 'custom_notes_state_v3';
+  const LS_TOKEN = 'custom_notes_token_v3';
 
   let state = {
     notes: [],
@@ -627,7 +653,8 @@
       gridColumns: 4,
       defaultCalDuration: 30,
       accentColor: '#2563eb',
-      bgColor: '#f1f5f9'
+      colTagsWidth: 15,
+      colTasksWidth: 20
     }
   };
 
@@ -645,43 +672,13 @@
   let syncTimer = null;
   let dragNoteId = null;
 
-  /* ==================== Auto-Resize Textareas ==================== */
-  function autoResize(el) {
-    if (!el) return;
-    el.style.height = 'auto';
-    el.style.height = el.scrollHeight + 'px';
+  /* ==================== Auth & Init ==================== */
+  function getToken() {
+    return localStorage.getItem(LS_TOKEN) || sessionStorage.getItem(LS_TOKEN) || '';
   }
 
-  /* ==================== Magic Link Hash Parser ==================== */
-  function checkMagicHash() {
-    const rawHash = window.location.hash ? window.location.hash.substring(1) : '';
-    if (!rawHash) return;
-    const params = new URLSearchParams(rawHash);
-    const url = params.get('url');
-    const token = params.get('token');
-    if (url && token) {
-      localStorage.setItem(LS_CREDS, JSON.stringify({ url: url.trim(), token: token.trim() }));
-      history.replaceState(null, '', window.location.pathname + window.location.search);
-    }
-  }
-
-  /* ==================== Init & Cloud Sync ==================== */
   (function init() {
-    checkMagicHash();
-
-    const saved = localStorage.getItem(LS_STATE);
-    if (saved) {
-      try { state = { ...state, ...JSON.parse(saved) }; } catch (e) {}
-    }
-    applyThemeSettings();
-    render();
-
-    const creds = getCreds();
-    if (creds.url && creds.token) {
-      loadFromCloud();
-    } else {
-      setSyncDot('', 'עובד מקומית (הגדר חיבור ענן בהגדרות)');
-    }
+    initColumnResizers();
 
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
@@ -699,12 +696,69 @@
         autoResize(document.getElementById('mDetails'));
       }
     });
+
+    const saved = localStorage.getItem(LS_STATE);
+    if (saved) {
+      try { state = { ...state, ...JSON.parse(saved) }; } catch (e) {}
+    }
+    applyThemeSettings();
+    render();
+
+    if (!API_URL || API_URL === 'https://script.google.com/macros/s/AKfycbyY4csBr6bhDQ5il5yWbUKmRBauyPU-HYEJ8mMqwAGap8RykF_MSgA0hHTxkv6Gf9P7/exec') {
+      setSyncDot('err', 'לא הוגדרה כתובת API_URL בקוד');
+      return;
+    }
+
+    if (getToken()) {
+      loadFromCloud(getToken());
+    } else {
+      openLoginOverlay();
+    }
   })();
 
-  function getCreds() {
-    try { return JSON.parse(localStorage.getItem(LS_CREDS) || '{}'); } catch (e) { return {}; }
+  function openLoginOverlay(errMsg = '') {
+    document.getElementById('loginErr').textContent = errMsg;
+    document.getElementById('loginPass').value = '';
+    document.getElementById('loginOverlay').classList.add('open');
+    setTimeout(() => document.getElementById('loginPass').focus(), 50);
   }
 
+  async function submitLogin() {
+    const pass = document.getElementById('loginPass').value.trim();
+    const remember = document.getElementById('loginRemember').checked;
+    const errEl = document.getElementById('loginErr');
+    const btn = document.getElementById('loginBtn');
+    if (!pass) { errEl.textContent = 'נא להזין סיסמה'; return; }
+
+    btn.disabled = true;
+    btn.textContent = 'מתחבר...';
+    errEl.textContent = '';
+
+    const ok = await loadFromCloud(pass, true);
+    btn.disabled = false;
+    btn.textContent = 'כניסה';
+
+    if (ok) {
+      if (remember) {
+        localStorage.setItem(LS_TOKEN, pass);
+        sessionStorage.removeItem(LS_TOKEN);
+      } else {
+        sessionStorage.setItem(LS_TOKEN, pass);
+        localStorage.removeItem(LS_TOKEN);
+      }
+      document.getElementById('loginOverlay').classList.remove('open');
+    }
+  }
+
+  function logoutCloud() {
+    if (!confirm('להתנתק ולנעול את המערכת במכשיר זה?')) return;
+    localStorage.removeItem(LS_TOKEN);
+    sessionStorage.removeItem(LS_TOKEN);
+    localStorage.removeItem(LS_STATE);
+    location.reload();
+  }
+
+  /* ==================== Cloud Sync ==================== */
   function setSyncDot(cls, title) {
     const d = document.getElementById('syncDot');
     d.className = 'sync-dot ' + cls;
@@ -715,6 +769,8 @@
     const s = state.settings;
     document.documentElement.style.setProperty('--accent', s.accentColor || '#2563eb');
     document.documentElement.style.setProperty('--grid-cols', Number(s.gridColumns) || 4);
+    document.documentElement.style.setProperty('--col-tags', (Number(s.colTagsWidth) || 15) + '%');
+    document.documentElement.style.setProperty('--col-tasks', (Number(s.colTasksWidth) || 20) + '%');
   }
 
   function persistAndSync() {
@@ -722,22 +778,20 @@
     applyThemeSettings();
     render();
 
-    const creds = getCreds();
-    if (!creds.url || !creds.token) return;
+    const token = getToken();
+    if (!token || !API_URL || API_URL === 'YOUR_APPS_SCRIPT_WEB_APP_URL_HERE') return;
 
     setSyncDot('syncing', 'מסנכרן לענן...');
     clearTimeout(syncTimer);
     syncTimer = setTimeout(pushToCloud, 800);
   }
 
-  async function loadFromCloud() {
-    const creds = getCreds();
-    if (!creds.url || !creds.token) return;
-    setSyncDot('syncing', 'טוען נתונים מהענן...');
+  async function loadFromCloud(token, fromLogin = false) {
+    setSyncDot('syncing', 'טוען נתונים...');
     try {
-      const res = await fetch(creds.url, {
+      const res = await fetch(API_URL, {
         method: 'POST',
-        body: JSON.stringify({ action: 'loadAll', token: creds.token })
+        body: JSON.stringify({ action: 'loadAll', token })
       });
       const json = await res.json();
       if (json.ok && json.data) {
@@ -749,23 +803,34 @@
         applyThemeSettings();
         render();
         setSyncDot('ok', 'מסונכרן עם Google Sheets ו-Calendar');
+        return true;
       } else {
-        setSyncDot('err', 'שגיאת אימות או טעינה: ' + (json.error || ''));
+        setSyncDot('err', json.error || 'שגיאת התחברות');
+        if (fromLogin) {
+          document.getElementById('loginErr').textContent = json.error || 'סיסמה שגויה';
+        } else {
+          localStorage.removeItem(LS_TOKEN);
+          sessionStorage.removeItem(LS_TOKEN);
+          openLoginOverlay(json.error || 'נדרשת התחברות מחדש');
+        }
+        return false;
       }
     } catch (e) {
-      setSyncDot('err', 'שגיאת תקשורת מול הענן');
+      setSyncDot('err', 'שגיאת תקשורת מול השרת');
+      if (fromLogin) document.getElementById('loginErr').textContent = 'שגיאת תקשורת מול השרת';
+      return false;
     }
   }
 
   async function pushToCloud() {
-    const creds = getCreds();
-    if (!creds.url || !creds.token) return;
+    const token = getToken();
+    if (!token) return;
     try {
-      const res = await fetch(creds.url, {
+      const res = await fetch(API_URL, {
         method: 'POST',
         body: JSON.stringify({
           action: 'syncAll',
-          token: creds.token,
+          token,
           notes: state.notes,
           groups: state.groups,
           tags: state.tags,
@@ -778,13 +843,75 @@
           state.notes = json.notes;
           localStorage.setItem(LS_STATE, JSON.stringify(state));
         }
-        setSyncDot('ok', 'נשמר וסונכרן בהצלחה (' + new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }) + ')');
+        setSyncDot('ok', 'נשמר וסונכרן (' + new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }) + ')');
       } else {
-        setSyncDot('err', 'שגיאת שמירה: ' + (json.error || ''));
+        setSyncDot('err', json.error || 'שגיאת שמירה');
       }
     } catch (e) {
       setSyncDot('err', 'שגיאת תקשורת בשמירה');
     }
+  }
+
+  /* ==================== Column Resizers (Drag Border) ==================== */
+  function initColumnResizers() {
+    const main = document.getElementById('mainWorkspace');
+    const r1 = document.getElementById('resizer1');
+    const r2 = document.getElementById('resizer2');
+
+    function attachResizer(handle, which) {
+      handle.addEventListener('mousedown', e => {
+        e.preventDefault();
+        handle.classList.add('active');
+        document.body.style.cursor = 'col-resize';
+
+        function onMove(ev) {
+          const rect = main.getBoundingClientRect();
+          const distFromRightPct = ((rect.right - ev.clientX) / rect.width) * 100;
+          if (which === 1) {
+            const clamped = Math.round(Math.min(35, Math.max(10, distFromRightPct)));
+            state.settings.colTagsWidth = clamped;
+          } else {
+            const tagsW = Number(state.settings.colTagsWidth) || 15;
+            const tasksW = Math.round(Math.min(45, Math.max(12, distFromRightPct - tagsW)));
+            state.settings.colTasksWidth = tasksW;
+          }
+          applyThemeSettings();
+        }
+
+        function onUp() {
+          handle.classList.remove('active');
+          document.body.style.cursor = '';
+          window.removeEventListener('mousemove', onMove);
+          window.removeEventListener('mouseup', onUp);
+          persistAndSync();
+        }
+
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+      });
+    }
+
+    attachResizer(r1, 1);
+    attachResizer(r2, 2);
+  }
+
+  /* ==================== Auto-Resize Textareas & Search ==================== */
+  function autoResize(el) {
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = el.scrollHeight + 'px';
+  }
+
+  function onSearchInput() {
+    const val = document.getElementById('searchInput').value;
+    document.getElementById('searchClearBtn').classList.toggle('visible', val.length > 0);
+    render();
+  }
+
+  function clearSearch() {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('searchClearBtn').classList.remove('visible');
+    render();
   }
 
   /* ==================== Navigation & Filters ==================== */
@@ -836,6 +963,21 @@
   function matchesFilters(note) {
     if (note.archived) return false;
 
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+
+    // קווים מפרידים מוצגים רק כשלא פעיל חיפוש או פילטר חשיבות/דחיפות
+    if (note.isDivider) {
+      if (topFilter !== 'all' || q) return false;
+      const dTags = note.tagIds || [];
+      if (activeNav.type === 'untagged') return dTags.length === 0;
+      if (activeNav.type === 'tag') return dTags.includes(activeNav.id);
+      if (activeNav.type === 'group') {
+        const groupTagIds = state.tags.filter(t => t.groupId === activeNav.id).map(t => t.id);
+        return dTags.some(tid => groupTagIds.includes(tid));
+      }
+      return true;
+    }
+
     const noteTags = note.tagIds || [];
     if (activeNav.type === 'untagged') {
       if (noteTags.length > 0) return false;
@@ -855,7 +997,6 @@
       if (new Date(note.createdAt).getTime() < cutoff) return false;
     }
 
-    const q = document.getElementById('searchInput').value.trim().toLowerCase();
     if (q) {
       const hay = ((note.title || '') + ' ' + (note.details || '')).toLowerCase();
       if (!hay.includes(q)) return false;
@@ -864,7 +1005,6 @@
     return true;
   }
 
-  /* ==================== Sorting (9-Level Urgency > Importance) ==================== */
   function sortTasks(a, b) {
     const scoreA = (Number(a.urgency) || 0) * 3 + (Number(a.importance) || 0);
     const scoreB = (Number(b.urgency) || 0) * 3 + (Number(b.importance) || 0);
@@ -881,16 +1021,16 @@
   function render() {
     renderTagsSidebar();
     const visible = state.notes.filter(matchesFilters);
-    const tasks = visible.filter(n => n.isTask).sort(sortTasks);
+    const tasks = visible.filter(n => n.isTask && !n.isDivider).sort(sortTasks);
     const ideas = visible.filter(n => !n.isTask);
 
     document.getElementById('mCountTasks').textContent = tasks.length;
-    document.getElementById('mCountIdeas').textContent = ideas.length;
+    document.getElementById('mCountIdeas').textContent = ideas.filter(n => !n.isDivider).length;
 
     const tasksEl = document.getElementById('tasksList');
     tasksEl.innerHTML = tasks.length
       ? tasks.map(n => renderCardHtml(n, false)).join('')
-      : '<div style="text-align:center;color:var(--text-muted);font-size:0.85rem;margin-top:24px;">אין משימות להצגה</div>';
+      : '<div style="text-align:center;color:var(--text-muted);font-size:0.84rem;margin-top:24px;">אין משימות להצגה</div>';
 
     const numCols = Number(state.settings.gridColumns) || 4;
     const gridEl = document.getElementById('ideasGrid');
@@ -898,20 +1038,24 @@
     let nonEmptyColIdx = 0;
 
     for (let c = 1; c <= numCols; c++) {
-      const colNotes = ideas
+      const colItems = ideas
         .filter(n => Math.min(Math.max(Number(n.col) || 1, 1), numCols) === c)
         .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
 
-      const showMobileSep = colNotes.length > 0 && nonEmptyColIdx > 0;
-      if (colNotes.length > 0) nonEmptyColIdx++;
+      const showMobileSep = colItems.length > 0 && nonEmptyColIdx > 0;
+      if (colItems.length > 0) nonEmptyColIdx++;
 
       colsHtml += `
         <div class="idea-col" data-col="${c}"
              ondragover="onColDragOver(event)" ondragleave="onColDragLeave(event)" ondrop="onColDrop(event, ${c})">
           ${showMobileSep ? `<div class="mobile-col-sep">טור ${c}</div>` : ''}
-          ${colNotes.map(n => `
-            ${renderCardHtml(n, true)}
-            ${n.dividerAfter ? '<hr class="cluster-divider" />' : ''}
+          ${colItems.map(n => n.isDivider ? renderDividerHtml(n) : `
+            <div class="idea-item-wrap">
+              ${renderCardHtml(n, true)}
+              <div class="insert-div-zone">
+                <button class="insert-div-btn" onclick="insertDividerAfter('${n.id}')" title="הוסף קו מפריד כאן">+</button>
+              </div>
+            </div>
           `).join('')}
         </div>
       `;
@@ -939,7 +1083,7 @@
               <span class="tag-dot" style="background:${g.color}"></span>
               <span>${escapeHtml(g.name)}</span>
             </span>
-            <span style="font-size:0.75rem;opacity:0.6;">${isExpanded ? '▾' : '◂'}</span>
+            <span style="font-size:0.72rem;opacity:0.6;">${isExpanded ? '▾' : '◂'}</span>
           </button>
           ${isExpanded ? `
             <div class="subtags-wrap">
@@ -961,23 +1105,25 @@
     el.innerHTML = html;
   }
 
-  function renderCardHtml(n, draggable) {
-    const dtStr = formatCardDateTime(n.dueDate, n.dueTime);
+  function renderCardHtml(n, isIdea) {
+    const dtHtml = formatCardDateTimeHtml(n.dueDate, n.dueTime);
     const hasUrg = n.urgency > 0;
     const hasImp = n.importance > 0;
-    const showFooter = Boolean(dtStr || hasUrg || hasImp);
+    const showFooter = Boolean(dtHtml || hasUrg || hasImp);
 
-    const dragAttrs = draggable
-      ? `draggable="true" ondragstart="onCardDragStart(event, '${n.id}')" ondragend="onCardDragEnd(event)" ondragover="onCardDragOver(event)" ondragleave="onCardDragLeave(event)" ondrop="onCardDrop(event, '${n.id}')"`
+    const dropAttrs = isIdea
+      ? `ondragover="onCardDragOver(event)" ondragleave="onCardDragLeave(event)" ondrop="onCardDrop(event, '${n.id}')"`
       : '';
 
     return `
-      <div class="note-card" ${dragAttrs} onclick="openEditNote('${n.id}')">
+      <div class="note-card" draggable="true"
+           ondragstart="onCardDragStart(event, '${n.id}')" ondragend="onCardDragEnd(event)" ${dropAttrs}
+           onclick="openEditNote('${n.id}')">
         <div class="note-title">${escapeHtml(n.title || 'ללא כותרת')}</div>
         ${n.details ? `<div class="note-details">${escapeHtml(n.details)}</div>` : ''}
         ${showFooter ? `
           <div class="note-footer">
-            <span class="note-datetime">${dtStr}</span>
+            <span class="note-datetime">${dtHtml}</span>
             <span class="note-indicators">
               ${hasUrg ? `<span class="ind-urgent">${'!'.repeat(n.urgency)}</span>` : ''}
               ${hasImp ? `<span class="ind-star">${'★'.repeat(n.importance)}</span>` : ''}
@@ -988,14 +1134,68 @@
     `;
   }
 
-  function formatCardDateTime(dateStr, timeStr) {
+  function renderDividerHtml(d) {
+    return `
+      <div class="divider-obj" draggable="true"
+           ondragstart="onCardDragStart(event, '${d.id}')" ondragend="onCardDragEnd(event)"
+           ondragover="onCardDragOver(event)" ondragleave="onCardDragLeave(event)" ondrop="onCardDrop(event, '${d.id}')">
+        <div class="divider-line"></div>
+        <button class="divider-del-btn" onclick="deleteDivider('${d.id}')" title="מחק קו מפריד">✕</button>
+      </div>
+    `;
+  }
+
+  // תאריך מימין ושעה משמאל (ב-RTL)
+  function formatCardDateTimeHtml(dateStr, timeStr) {
     if (!dateStr) return '';
     const p = dateStr.split('-');
     const d = p.length === 3 ? `${p[2]}/${p[1]}` : dateStr;
-    return timeStr ? `${d} ${timeStr}` : d;
+    return `<span dir="ltr">${d}</span>${timeStr ? `<span dir="ltr">${timeStr}</span>` : ''}`;
   }
 
-  /* ==================== Drag & Drop in Ideas Grid ==================== */
+  /* ==================== Independent Dividers ==================== */
+  function insertDividerAfter(noteId) {
+    const ref = state.notes.find(n => n.id === noteId);
+    if (!ref) return;
+
+    const col = Number(ref.col) || 1;
+    const colItems = state.notes
+      .filter(n => !n.isTask && !n.archived && (Number(n.col) || 1) === col)
+      .sort((a, b) => (a.order || 0) - (b.order || 0));
+
+    const divObj = {
+      id: 'div_' + Date.now(),
+      title: '',
+      details: '',
+      isTask: false,
+      isDivider: true,
+      tagIds: [...(ref.tagIds || [])],
+      importance: 0,
+      urgency: 0,
+      dueDate: '',
+      dueTime: '',
+      checklist: [],
+      col,
+      order: 0,
+      archived: false,
+      calendarEventId: '',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+
+    const idx = colItems.findIndex(n => n.id === noteId);
+    colItems.splice(idx + 1, 0, divObj);
+    colItems.forEach((item, i) => { item.order = i + 1; });
+    state.notes.push(divObj);
+    persistAndSync();
+  }
+
+  function deleteDivider(id) {
+    state.notes = state.notes.filter(n => n.id !== id);
+    persistAndSync();
+  }
+
+  /* ==================== Drag & Drop (Bidirectional Tasks <-> Ideas & Grid) ==================== */
   function onCardDragStart(e, id) {
     dragNoteId = id;
     e.dataTransfer.setData('text/plain', id);
@@ -1005,6 +1205,29 @@
     e.currentTarget.classList.remove('dragging');
     document.querySelectorAll('.drag-over, .drop-target').forEach(el => el.classList.remove('drag-over', 'drop-target'));
   }
+
+  // Drop into Tasks Column (turns Idea -> Task)
+  function onTasksDragOver(e) {
+    const item = state.notes.find(n => n.id === dragNoteId);
+    if (item && item.isDivider) return; // לא מאפשר גרירת קו מפריד למשימות
+    e.preventDefault();
+    e.currentTarget.classList.add('drag-over');
+  }
+  function onTasksDragLeave(e) {
+    e.currentTarget.classList.remove('drag-over');
+  }
+  function onTasksDrop(e) {
+    e.preventDefault();
+    e.currentTarget.classList.remove('drag-over');
+    const id = dragNoteId || e.dataTransfer.getData('text/plain');
+    const note = state.notes.find(n => n.id === id);
+    if (!note || note.isDivider || note.isTask) return;
+    note.isTask = true;
+    note.updatedAt = new Date().toISOString();
+    persistAndSync();
+  }
+
+  // Drop into Ideas Column (turns Task -> Idea, or reorders Idea/Divider)
   function onColDragOver(e) {
     e.preventDefault();
     e.currentTarget.classList.add('drag-over');
@@ -1024,7 +1247,7 @@
     e.preventDefault();
     e.currentTarget.classList.remove('drag-over');
     const id = dragNoteId || e.dataTransfer.getData('text/plain');
-    moveIdeaNote(id, targetCol, null);
+    moveItemToIdeas(id, targetCol, null);
   }
   function onCardDrop(e, targetNoteId) {
     e.preventDefault();
@@ -1033,31 +1256,33 @@
     const id = dragNoteId || e.dataTransfer.getData('text/plain');
     if (id === targetNoteId) return;
     const target = state.notes.find(n => n.id === targetNoteId);
-    if (target) moveIdeaNote(id, target.col, targetNoteId);
+    if (target) moveItemToIdeas(id, target.col, targetNoteId);
   }
 
-  function moveIdeaNote(noteId, targetCol, beforeNoteId) {
+  function moveItemToIdeas(noteId, targetCol, beforeNoteId) {
     const note = state.notes.find(n => n.id === noteId);
     if (!note) return;
+    note.isTask = false;
     note.col = Number(targetCol) || 1;
+    note.updatedAt = new Date().toISOString();
 
-    const colNotes = state.notes
-      .filter(n => !n.isTask && !n.archived && n.col === note.col && n.id !== note.id)
+    const colItems = state.notes
+      .filter(n => !n.isTask && !n.archived && (Number(n.col) || 1) === note.col && n.id !== note.id)
       .sort((a, b) => (a.order || 0) - (b.order || 0));
 
     if (beforeNoteId) {
-      const idx = colNotes.findIndex(n => n.id === beforeNoteId);
-      if (idx >= 0) colNotes.splice(idx, 0, note);
-      else colNotes.push(note);
+      const idx = colItems.findIndex(n => n.id === beforeNoteId);
+      if (idx >= 0) colItems.splice(idx, 0, note);
+      else colItems.push(note);
     } else {
-      colNotes.push(note);
+      colItems.push(note);
     }
 
-    colNotes.forEach((n, i) => { n.order = i + 1; });
+    colItems.forEach((n, i) => { n.order = i + 1; });
     persistAndSync();
   }
 
-  /* ==================== Note Modal (Create & Edit, Auto-Save) ==================== */
+  /* ==================== Note Modal ==================== */
   function openNewNote(source) {
     isNewNote = true;
     const initTags = [];
@@ -1073,12 +1298,13 @@
       }
     }
 
-    const col1Notes = state.notes.filter(n => !n.isTask && !n.archived && n.col === 1);
+    const col1Items = state.notes.filter(n => !n.isTask && !n.archived && (Number(n.col) || 1) === 1);
     editingNote = {
       id: 'n_' + Date.now(),
       title: '',
       details: '',
       isTask: source !== 'idea',
+      isDivider: false,
       tagIds: initTags,
       importance: 0,
       urgency: 0,
@@ -1086,8 +1312,7 @@
       dueTime: '',
       checklist: [],
       col: 1,
-      order: col1Notes.length + 1,
-      dividerAfter: false,
+      order: col1Items.length + 1,
       archived: false,
       calendarEventId: '',
       createdAt: new Date().toISOString(),
@@ -1108,7 +1333,7 @@
 
   function openEditNote(id) {
     const found = state.notes.find(n => n.id === id);
-    if (!found) return;
+    if (!found || found.isDivider) return;
     isNewNote = false;
     editingNote = JSON.parse(JSON.stringify(found));
     modalExpandedGroups = new Set();
@@ -1128,10 +1353,8 @@
   }
 
   function populateNoteModal() {
-    const titleEl = document.getElementById('mTitle');
-    const detailsEl = document.getElementById('mDetails');
-    titleEl.value = editingNote.title || '';
-    detailsEl.value = editingNote.details || '';
+    document.getElementById('mTitle').value = editingNote.title || '';
+    document.getElementById('mDetails').value = editingNote.details || '';
     document.getElementById('mIsTask').checked = Boolean(editingNote.isTask);
     document.getElementById('mDueDate').value = editingNote.dueDate || '';
     document.getElementById('mDueTime').value = editingNote.dueTime || '';
@@ -1144,7 +1367,6 @@
     const colSel = document.getElementById('mColSelect');
     colSel.innerHTML = Array.from({ length: numCols }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('');
     colSel.value = Math.min(Math.max(Number(editingNote.col) || 1, 1), numCols);
-    document.getElementById('mDividerAfter').checked = Boolean(editingNote.dividerAfter);
 
     onIsTaskToggle();
     updateScheduleBtnLabel();
@@ -1160,7 +1382,17 @@
   }
 
   function toggleScheduleBar() {
-    document.getElementById('mScheduleBar').classList.toggle('open');
+    const bar = document.getElementById('mScheduleBar');
+    const willOpen = !bar.classList.contains('open');
+    bar.classList.toggle('open', willOpen);
+    if (willOpen) {
+      const dateInp = document.getElementById('mDueDate');
+      if (dateInp && typeof dateInp.showPicker === 'function') {
+        try { dateInp.showPicker(); } catch (e) { dateInp.focus(); }
+      } else if (dateInp) {
+        dateInp.focus();
+      }
+    }
   }
 
   function onScheduleChange() {
@@ -1186,7 +1418,9 @@
   function updateScheduleBtnLabel() {
     const btn = document.getElementById('mScheduleBtn');
     if (editingNote.dueDate) {
-      btn.textContent = '📅 ' + formatCardDateTime(editingNote.dueDate, editingNote.dueTime);
+      const p = editingNote.dueDate.split('-');
+      const d = p.length === 3 ? `${p[2]}/${p[1]}` : editingNote.dueDate;
+      btn.innerHTML = `📅 <span dir="ltr">${d}</span>${editingNote.dueTime ? ` <span dir="ltr">${editingNote.dueTime}</span>` : ''}`;
       btn.style.borderColor = 'var(--accent)';
       btn.style.color = 'var(--accent)';
     } else {
@@ -1340,17 +1574,14 @@
     persistAndSync();
   }
 
-  /* ==================== Undo System ==================== */
+  /* ==================== Undo ==================== */
   function saveUndoSnapshot(msg) {
     undoSnapshot = JSON.stringify(state.notes);
     document.getElementById('undoMsg').textContent = msg;
     const toast = document.getElementById('undoToast');
     toast.classList.add('show');
     clearTimeout(undoTimer);
-    undoTimer = setTimeout(() => {
-      toast.classList.remove('show');
-      undoSnapshot = null;
-    }, 6500);
+    undoTimer = setTimeout(() => { toast.classList.remove('show'); undoSnapshot = null; }, 6500);
   }
 
   function performUndo() {
@@ -1408,7 +1639,6 @@
     renderTagMgmtList();
     persistAndSync();
   }
-
   function updateGroupName(gid, val) {
     const g = state.groups.find(x => x.id === gid);
     if (g && val.trim()) { g.name = val.trim(); persistAndSync(); }
@@ -1423,7 +1653,7 @@
     persistAndSync();
   }
   function deleteGroup(gid) {
-    if (!confirm('למחוק קבוצה זו ואת כל התגיות שבה? (הפתקים עצמם לא יימחקו)')) return;
+    if (!confirm('למחוק קבוצה זו ואת כל התגיות שבה?')) return;
     const removedTagIds = state.tags.filter(t => t.groupId === gid).map(t => t.id);
     state.tags = state.tags.filter(t => t.groupId !== gid);
     state.groups = state.groups.filter(g => g.id !== gid);
@@ -1432,7 +1662,6 @@
     renderTagMgmtList();
     persistAndSync();
   }
-
   function createTag(gid) {
     const inp = document.getElementById('addTag_' + gid);
     const name = inp.value.trim();
@@ -1459,14 +1688,14 @@
     persistAndSync();
   }
 
-  /* ==================== Archive Modal ==================== */
+  /* ==================== Archive & Settings ==================== */
   function openArchiveModal() {
-    const archived = state.notes.filter(n => n.archived);
+    const archived = state.notes.filter(n => n.archived && !n.isDivider);
     const el = document.getElementById('archiveList');
     el.innerHTML = archived.length ? archived.map(n => `
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid var(--border);border-radius:9px;">
         <div>
-          <div style="font-weight:600;">${escapeHtml(n.title || 'ללא כותרת')}</div>
+          <div>${escapeHtml(n.title || 'ללא כותרת')}</div>
           ${n.details ? `<div style="font-size:0.8rem;color:var(--text-muted);">${escapeHtml(n.details.slice(0, 80))}</div>` : ''}
         </div>
         <div style="display:flex;gap:6px;flex-shrink:0;">
@@ -1489,59 +1718,26 @@
     openArchiveModal();
   }
 
-  /* ==================== Settings, Magic Link & Backup ==================== */
   function openSettingsModal() {
     const s = state.settings;
-    const creds = getCreds();
+    document.getElementById('setColTags').value = s.colTagsWidth || 15;
+    document.getElementById('setColTasks').value = s.colTasksWidth || 20;
     document.getElementById('setNewHours').value = s.newHours || 24;
     document.getElementById('setGridCols').value = s.gridColumns || 4;
     document.getElementById('setCalDur').value = s.defaultCalDuration || 30;
     document.getElementById('setAccent').value = s.accentColor || '#2563eb';
-    document.getElementById('setApiUrl').value = creds.url || '';
-    document.getElementById('setToken').value = creds.token || '';
-    document.getElementById('magicCopyMsg').textContent = '';
     document.getElementById('settingsBackdrop').classList.add('open');
   }
 
-  function copyMagicLink() {
-    const url = document.getElementById('setApiUrl').value.trim();
-    const token = document.getElementById('setToken').value.trim();
-    if (!url || !token) {
-      alert('יש למלא קודם את כתובת ה-URL ואת המפתח הסודי.');
-      return;
-    }
-    const base = window.location.origin + window.location.pathname;
-    const params = new URLSearchParams({ url, token });
-    const magic = `${base}#${params.toString()}`;
-    navigator.clipboard.writeText(magic).then(() => {
-      document.getElementById('magicCopyMsg').textContent = 'הקישור הועתק ✓';
-    });
-  }
-
   function saveSettingsModal() {
+    state.settings.colTagsWidth = Math.min(35, Math.max(10, Number(document.getElementById('setColTags').value) || 15));
+    state.settings.colTasksWidth = Math.min(45, Math.max(12, Number(document.getElementById('setColTasks').value) || 20));
     state.settings.newHours = Math.max(1, Number(document.getElementById('setNewHours').value) || 24);
     state.settings.gridColumns = Math.min(6, Math.max(2, Number(document.getElementById('setGridCols').value) || 4));
     state.settings.defaultCalDuration = Math.max(5, Number(document.getElementById('setCalDur').value) || 30);
     state.settings.accentColor = document.getElementById('setAccent').value;
-
-    const url = document.getElementById('setApiUrl').value.trim();
-    const token = document.getElementById('setToken').value.trim();
-    const prev = getCreds();
-    localStorage.setItem(LS_CREDS, JSON.stringify({ url, token }));
-
     closeModal('settingsBackdrop');
-    if (url && token && (url !== prev.url || token !== prev.token)) {
-      loadFromCloud();
-    } else {
-      persistAndSync();
-    }
-  }
-
-  function logoutCloud() {
-    if (!confirm('לנתק את החיבור לענן ולנקות את המפתח ממכשיר זה?')) return;
-    localStorage.removeItem(LS_CREDS);
-    localStorage.removeItem(LS_STATE);
-    location.reload();
+    persistAndSync();
   }
 
   function exportJsonBackup() {
@@ -1553,7 +1749,6 @@
   }
 
   function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-
   function escapeHtml(str) {
     return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   }
