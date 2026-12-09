@@ -7,6 +7,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="משימות ורעיונות" />
   <meta name="theme-color" content="#ffffff" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@400;700&family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232563eb'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='white'>✓</text></svg>" />
   <title>משימות, רעיונות ותזכורות</title>
   <style>
@@ -30,7 +33,7 @@
       --card-title-weight: 400;
     }
 
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
+    * { box-sizing: border-box; font-family: 'Noto Sans Hebrew', 'Noto Sans', system-ui, -apple-system, sans-serif; }
     body {
       margin: 0; background: var(--bg); color: var(--text);
       height: 100vh; display: flex; flex-direction: column; overflow: hidden;
@@ -38,10 +41,10 @@
 
     button {
       cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text);
-      padding: 6px 12px; border-radius: 8px; font-size: 0.88rem; font-weight: 500; transition: 0.15s;
+      padding: 6px 12px; border-radius: 8px; font-size: 0.88rem; font-weight: 400; transition: 0.15s;
     }
     button:hover { background: var(--surface-alt); }
-    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; }
     button.primary:hover { filter: brightness(0.93); }
     button.icon-only {
       width: 34px; height: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
@@ -71,14 +74,14 @@
       background: var(--surface); border-bottom: 1px solid var(--border);
       padding: 8px 14px; display: flex; align-items: center; gap: 10px; z-index: 20; flex-shrink: 0;
     }
-    .mobile-menu-btn { display: none; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; }
+    .mobile-menu-btn { display: none; align-items: center; gap: 6px; font-weight: 700; white-space: nowrap; }
     .filter-bar { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
     .filter-bar::-webkit-scrollbar { display: none; }
     .filter-btn {
       white-space: nowrap; padding: 5px 12px; border-radius: 999px; font-size: 0.84rem;
-      border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); font-weight: 500;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); font-weight: 400;
     }
-    .filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+    .filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; }
 
     .search-wrap { flex: 1; max-width: 260px; margin-right: auto; position: relative; display: flex; align-items: center; }
     .search-wrap input {
@@ -103,7 +106,7 @@
     /* Mobile Tabs */
     .mobile-tabs { display: none; background: var(--surface); border-bottom: 1px solid var(--border); padding: 6px 12px; gap: 8px; }
     .mobile-tab {
-      flex: 1; text-align: center; padding: 8px; border-radius: 8px; font-weight: 600; font-size: 0.9rem;
+      flex: 1; text-align: center; padding: 8px; border-radius: 8px; font-weight: 700; font-size: 0.9rem;
       border: 1px solid transparent; background: var(--surface-alt); color: var(--text-muted);
     }
     .mobile-tab.active { background: var(--accent); color: #fff; }
@@ -145,7 +148,7 @@
     .tag-nav-btn {
       width: 100%; text-align: right; padding: 7px 9px; border-radius: 7px; border: 1px solid transparent;
       background: transparent; display: flex; align-items: center; justify-content: space-between;
-      font-size: 0.87rem; color: var(--text); font-weight: 500;
+      font-size: 0.87rem; color: var(--text); font-weight: 400;
     }
     .tag-nav-btn:hover { background: var(--surface-alt); }
     .tag-nav-btn.active { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); font-weight: 700; border-color: color-mix(in srgb, var(--accent) 28%, transparent); }
@@ -193,12 +196,12 @@
     .note-card.drop-target { border-top: 3px solid var(--accent); }
 
     .note-title {
-      font-size: var(--card-title-size); font-weight: var(--card-title-weight); line-height: 1.25; color: var(--text);
+      font-size: var(--card-title-size); font-weight: var(--card-title-weight); line-height: 1.28; color: var(--text);
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
       word-break: break-word;
     }
     .note-details {
-      font-size: 0.76rem; line-height: 1.28; color: var(--text-muted);
+      font-size: 0.76rem; line-height: 1.3; color: var(--text-muted);
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
       word-break: break-word;
     }
@@ -206,10 +209,10 @@
       display: flex; align-items: center; justify-content: space-between; margin-top: 1px;
       font-size: 0.72rem; min-height: 15px; line-height: 1;
     }
-    .note-datetime { color: var(--text-muted); font-weight: 500; display: inline-flex; gap: 5px; }
+    .note-datetime { color: var(--text-muted); font-weight: 400; display: inline-flex; gap: 5px; }
     .note-indicators { display: inline-flex; align-items: center; gap: 4px; margin-right: auto; }
-    .ind-urgent { color: var(--urgent); font-weight: 900; font-size: 0.88rem; letter-spacing: 1px; }
-    .ind-star { color: var(--star); font-weight: 900; font-size: 0.88rem; letter-spacing: 1px; }
+    .ind-urgent { color: var(--urgent); font-weight: 700; font-size: 0.88rem; letter-spacing: 1px; }
+    .ind-star { color: var(--star); font-weight: 700; font-size: 0.88rem; letter-spacing: 1px; }
 
     /* Hover Zone Below Idea Card to Insert Independent Divider */
     .idea-item-wrap { display: flex; flex-direction: column; }
@@ -273,19 +276,19 @@
     .chips-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 24px; flex-shrink: 0; }
     .chip-tag {
       display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
-      font-size: 0.78rem; font-weight: 600;
+      font-size: 0.78rem; font-weight: 700;
     }
     .chip-tag button { border: none; background: none; padding: 0; font-size: 0.8rem; color: inherit; opacity: 0.75; }
     .chip-tag button:hover { opacity: 1; background: none; }
     .mobile-tag-trigger { display: none; padding: 3px 10px; font-size: 0.78rem; border-radius: 999px; }
 
     .modal-title-input {
-      width: 100%; border: none; outline: none; font-size: 1.3rem; font-weight: 400; line-height: 1.35;
+      width: 100%; border: none; outline: none; font-size: 1.3rem; font-weight: 400; line-height: 1.38;
       color: var(--text); background: transparent; padding: 4px 0;
       resize: none; overflow: hidden; word-wrap: break-word; flex-shrink: 0;
     }
     .modal-details-input {
-      width: 100%; border: none; outline: none; font-size: 0.95rem; line-height: 1.5;
+      width: 100%; border: none; outline: none; font-size: 0.95rem; line-height: 1.55;
       color: var(--text); background: transparent; padding: 2px 0;
       resize: none; overflow: hidden; min-height: 85px; word-wrap: break-word; flex-shrink: 0;
     }
@@ -322,7 +325,7 @@
     }
     .modal-bottom-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
-    .switch-wrap { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font-size: 0.88rem; font-weight: 600; }
+    .switch-wrap { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font-size: 0.88rem; font-weight: 700; }
     .switch { position: relative; width: 40px; height: 22px; background: #cbd5e1; border-radius: 999px; transition: 0.2s; }
     .switch::after {
       content: ''; position: absolute; top: 3px; right: 3px; width: 16px; height: 16px;
@@ -333,7 +336,7 @@
     .switch-wrap input:checked + .switch::after { transform: translateX(-18px); }
 
     .rating-group { display: inline-flex; align-items: center; gap: 2px; background: var(--surface-alt); padding: 3px 7px; border-radius: 8px; border: 1px solid var(--border); }
-    .rate-btn { border: none; background: transparent; padding: 2px 4px; font-size: 1.15rem; font-weight: 900; color: #cbd5e1; line-height: 1; }
+    .rate-btn { border: none; background: transparent; padding: 2px 4px; font-size: 1.15rem; font-weight: 700; color: #cbd5e1; line-height: 1; }
     .rate-btn:hover { background: transparent; transform: scale(1.15); }
     .rate-btn.active-urgent { color: var(--urgent); }
     .rate-btn.active-star { color: var(--star); }
@@ -349,7 +352,7 @@
     .m-group-header:hover { background: #e2e8f066; }
     .m-tag-item { display: flex; align-items: center; justify-content: space-between; padding: 5px 8px; border-radius: 6px; font-size: 0.84rem; cursor: pointer; margin-right: 8px; }
     .m-tag-item:hover { background: #e2e8f066; }
-    .m-tag-item.selected { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); font-weight: 600; }
+    .m-tag-item.selected { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); font-weight: 700; }
 
     /* ==================== Standard Modals & Drag Handles ==================== */
     .std-modal {
@@ -385,7 +388,7 @@
       box-shadow: var(--shadow-lg); z-index: 200; font-size: 0.9rem;
     }
     .toast.show { display: flex; }
-    .toast button { background: var(--accent); color: #fff; border: none; padding: 5px 12px; font-weight: 600; }
+    .toast button { background: var(--accent); color: #fff; border: none; padding: 5px 12px; font-weight: 700; }
 
     .mobile-fab {
       display: none; position: fixed; bottom: 20px; left: 20px; width: 56px; height: 56px;
@@ -525,17 +528,17 @@
 
 <!-- ==================== Note Create / Edit Modal ==================== -->
 <div class="modal-backdrop" id="noteModalBackdrop" onclick="if(event.target===this) closeAndSaveNoteModal()">
-  <div class="note-modal">
+  <div class="note-modal" onkeydown="onNoteModalKeydown(event)">
     <div class="note-modal-main">
       <div class="note-modal-scroll">
         <div class="chips-row" id="modalSelectedChips"></div>
-        <textarea id="mTitle" class="modal-title-input" rows="1" placeholder="כותרת הפתק..." oninput="autoResize(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('mDetails').focus();}"></textarea>
-        <textarea id="mDetails" class="modal-details-input" rows="3" placeholder="פירוט הפתק..." oninput="autoResize(this)"></textarea>
+        <textarea id="mTitle" class="modal-title-input" rows="1" placeholder="כותרת הפתק..." oninput="autoResize(this)"></textarea>
+        <textarea id="mDetails" class="modal-details-input" rows="3" placeholder="פירוט הפתק... (Shift+Enter לשורה חדשה)" oninput="autoResize(this)"></textarea>
 
         <div class="checklist-section">
           <div id="mChecklistItems"></div>
           <div class="checklist-add">
-            <input type="text" id="mNewCheckItem" placeholder="+ הוסף פריט לצ'ק ליסט (Enter)" onkeydown="if(event.key==='Enter'){event.preventDefault();addChecklistItem();}" />
+            <input type="text" id="mNewCheckItem" placeholder="+ הוסף פריט לצ'ק ליסט (Enter)" onkeydown="if(event.key==='Enter'){event.preventDefault();event.stopPropagation();addChecklistItem();}" />
             <button onclick="addChecklistItem()">הוסף</button>
           </div>
         </div>
@@ -579,7 +582,7 @@
         <div class="modal-bottom-group">
           <button id="mCompleteBtn" onclick="archiveEditingNote()" title="סמן כהושלם" style="color:#15803d;border-color:#bbf7d0;">✓ הושלם</button>
           <button id="mDeleteBtn" onclick="deleteEditingNote()" title="מחק פתק" style="color:#dc2626;border-color:#fecaca;">🗑️</button>
-          <button onclick="closeAndSaveNoteModal()" title="סגור ושמור (Esc)">✕</button>
+          <button onclick="closeAndSaveNoteModal()" title="סגור ושמור (Enter / Esc)">✕</button>
         </div>
       </div>
     </div>
@@ -589,7 +592,7 @@
         <span>תגיות</span>
         <button class="mobile-tag-trigger" onclick="toggleMobileModalTags(false)">סיום</button>
       </h4>
-      <input type="text" id="mTagSearch" class="tag-search-input" placeholder="חיפוש תגית..." oninput="renderModalTagsList()" />
+      <input type="text" id="mTagSearch" class="tag-search-input" placeholder="חיפוש תגית..." oninput="renderModalTagsList()" onkeydown="if(event.key==='Enter'){event.preventDefault();event.stopPropagation();}" />
       <div class="modal-tags-list" id="mTagsList"></div>
     </div>
   </div>
@@ -722,7 +725,6 @@
   let syncTimer = null;
   let dragNoteId = null;
 
-  // Drag state for Tag & Group Management (both modal and sidebar)
   let dragMgmtType = null; // 'group' | 'tag'
   let dragMgmtId = null;
   let dragMgmtGroupId = null;
@@ -1353,6 +1355,16 @@
   }
 
   /* ==================== Note Modal ==================== */
+  function onNoteModalKeydown(e) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.altKey) {
+      const targetId = e.target ? e.target.id : '';
+      if (targetId === 'mNewCheckItem' || targetId === 'mTagSearch') return;
+      e.preventDefault();
+      e.stopPropagation();
+      closeAndSaveNoteModal();
+    }
+  }
+
   function openNewNote(source) {
     isNewNote = true;
     const initTags = [];
